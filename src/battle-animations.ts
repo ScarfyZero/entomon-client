@@ -2854,7 +2854,7 @@ export class PokemonSprite extends Sprite {
 		} else if (pokemon.status === 'par') {
 			status += '<span class="par">PAR</span> ';
 		} else if (pokemon.status === 'frz') {
-			status += '<span class="frz">FRZ</span> ';
+			status += '<span class="frz">FSB</span> ';
 		}
 		if (pokemon.terastallized) {
 			status += `${Dex.getTypeIcon(pokemon.terastallized)} `;

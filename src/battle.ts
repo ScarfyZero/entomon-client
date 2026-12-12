@@ -1695,7 +1695,7 @@ export class Battle {
 			this.scene.resultAnim(pokemon, 'Paralyzed', 'par');
 			break;
 		case 'frz':
-			this.scene.resultAnim(pokemon, 'Frozen', 'frz');
+			this.scene.resultAnim(pokemon, 'Frostbite', 'frz');
 			break;
 		case 'slp':
 			this.scene.resultAnim(pokemon, 'Asleep', 'slp');
@@ -2146,7 +2146,7 @@ export class Battle {
 				this.scene.resultAnim(poke, 'Already paralyzed', 'neutral');
 				break;
 			case 'frz':
-				this.scene.resultAnim(poke, 'Already frozen', 'neutral');
+				this.scene.resultAnim(poke, 'Already frostbitten', 'neutral');
 				break;
 			case 'unboost':
 				this.scene.resultAnim(poke, 'Stat drop blocked', 'neutral');
@@ -2257,7 +2257,7 @@ export class Battle {
 				this.scene.runStatusAnim('par' as ID, [poke]);
 				break;
 			case 'frz':
-				this.scene.resultAnim(poke, 'Frozen', 'frz');
+				this.scene.resultAnim(poke, 'Frostbite', 'frz');
 				this.scene.runStatusAnim('frz' as ID, [poke]);
 				break;
 			default:
@@ -2282,6 +2282,8 @@ export class Battle {
 					kwArgs.thaw = '.';
 					break;
 				}
+				// Entomon: any move that cures frostbite (Pyre moves, Scald) uses the frz endFromMove text
+				if (effect.effectType === 'Move' && args[2] === 'frz') kwArgs.thaw = '.';
 			}
 			if (poke) {
 				poke.status = '';
@@ -2302,7 +2304,7 @@ export class Battle {
 					this.scene.resultAnim(poke, 'Paralysis cured', 'good');
 					break;
 				case 'frz':
-					this.scene.resultAnim(poke, 'Thawed', 'good');
+					this.scene.resultAnim(poke, 'Frostbite healed', 'good');
 					break;
 				default:
 					poke.removeVolatile('confusion' as ID);

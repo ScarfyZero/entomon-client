@@ -1695,7 +1695,7 @@ case'par':
 this.scene.resultAnim(pokemon,'Paralyzed','par');
 break;
 case'frz':
-this.scene.resultAnim(pokemon,'Frozen','frz');
+this.scene.resultAnim(pokemon,'Frostbite','frz');
 break;
 case'slp':
 this.scene.resultAnim(pokemon,'Asleep','slp');
@@ -2146,7 +2146,7 @@ case'par':
 this.scene.resultAnim(_poke13,'Already paralyzed','neutral');
 break;
 case'frz':
-this.scene.resultAnim(_poke13,'Already frozen','neutral');
+this.scene.resultAnim(_poke13,'Already frostbitten','neutral');
 break;
 case'unboost':
 this.scene.resultAnim(_poke13,'Stat drop blocked','neutral');
@@ -2257,7 +2257,7 @@ this.scene.resultAnim(_poke18,'Paralyzed','par');
 this.scene.runStatusAnim('par',[_poke18]);
 break;
 case'frz':
-this.scene.resultAnim(_poke18,'Frozen','frz');
+this.scene.resultAnim(_poke18,'Frostbite','frz');
 this.scene.runStatusAnim('frz',[_poke18]);
 break;
 default:
@@ -2282,6 +2282,8 @@ case'steameruption':
 kwArgs.thaw='.';
 break;
 }
+
+if(_effect0.effectType==='Move'&&args[2]==='frz')kwArgs.thaw='.';
 }
 if(_poke19){
 _poke19.status='';
@@ -2302,7 +2304,7 @@ case'par':
 this.scene.resultAnim(_poke19,'Paralysis cured','good');
 break;
 case'frz':
-this.scene.resultAnim(_poke19,'Thawed','good');
+this.scene.resultAnim(_poke19,'Frostbite healed','good');
 break;
 default:
 _poke19.removeVolatile('confusion');
