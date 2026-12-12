@@ -646,6 +646,25 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 	}
 }
 
+/**
+ * Pledge combo effects that last on a side (4 turns), by Pledge move id, with the name shown
+ * on the field. The Entomon combos are in the server's data/mods/entomon/pledges.ts.
+ */
+const PLEDGE_SIDE_EFFECTS: { [id: string]: string } = {
+	firepledge: 'Sea of Fire',
+	waterpledge: 'Rainbow',
+	grasspledge: 'Swamp',
+	electricpledge: 'Spotlight',
+	icepledge: 'Frost',
+	fightingpledge: 'Discipline',
+	poisonpledge: 'Toxic Mist',
+	psychicpledge: 'Psychic Shield',
+	dragonpledge: 'Intimidation',
+	ghostpledge: 'Haunting',
+	darkpledge: 'Murk',
+	steelpledge: 'Iron Wall',
+};
+
 export class Side {
 	battle: Battle;
 	name = '';
@@ -731,6 +750,8 @@ export class Side {
 			if (condition === 'spikes' || condition === 'toxicspikes') {
 				this.sideConditions[condition][1]++;
 			}
+			// Entomon Pledge combo effects are renewed (4 turns again) when used again
+			if (condition in PLEDGE_SIDE_EFFECTS) this.sideConditions[condition][2] = 4;
 			this.battle.scene.addSideCondition(this.n, condition);
 			return;
 		}
@@ -775,16 +796,11 @@ export class Side {
 		case 'gmaxcannonade':
 			this.sideConditions[condition] = [effect.name, 1, 4, 0];
 			break;
-		case 'grasspledge':
-			this.sideConditions[condition] = ['Swamp', 1, 4, 0];
-			break;
-		case 'waterpledge':
-			this.sideConditions[condition] = ['Rainbow', 1, 4, 0];
-			break;
-		case 'firepledge':
-			this.sideConditions[condition] = ['Sea of Fire', 1, 4, 0];
-			break;
 		default:
+			if (condition in PLEDGE_SIDE_EFFECTS) {
+				this.sideConditions[condition] = [PLEDGE_SIDE_EFFECTS[condition], 1, 4, 0];
+				break;
+			}
 			this.sideConditions[condition] = [effect.name, 1, 0, 0];
 			break;
 		}
@@ -1496,7 +1512,8 @@ export class Battle {
 	}
 	swapSideConditions() {
 		const sideConditions = [
-			'mist', 'lightscreen', 'reflect', 'spikes', 'safeguard', 'tailwind', 'toxicspikes', 'stealthrock', 'waterpledge', 'firepledge', 'grasspledge', 'stickyweb', 'auroraveil', 'gmaxsteelsurge', 'gmaxcannonade', 'gmaxvinelash', 'gmaxwildfire',
+			'mist', 'lightscreen', 'reflect', 'spikes', 'safeguard', 'tailwind', 'toxicspikes', 'stealthrock', 'stickyweb', 'auroraveil', 'gmaxsteelsurge', 'gmaxcannonade', 'gmaxvinelash', 'gmaxwildfire',
+			...Object.keys(PLEDGE_SIDE_EFFECTS),
 		];
 		if (this.gameType === 'freeforall') {
 			// Court Change rotates side conditions clockwise in a free-for-all
@@ -3167,10 +3184,10 @@ export class Battle {
 			case 'gmaxvolcalith':
 			case 'gmaxvinelash':
 			case 'gmaxcannonade':
-			case 'grasspledge':
-			case 'firepledge':
-			case 'waterpledge':
 				this.scene.updateWeather();
+				break;
+			default:
+				if (effect.id in PLEDGE_SIDE_EFFECTS) this.scene.updateWeather();
 				break;
 			}
 			this.log(args, kwArgs);

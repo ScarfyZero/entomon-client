@@ -643,8 +643,27 @@ destroy=function destroy(){var _this$sprite;
 (_this$sprite=this.sprite)==null||_this$sprite.destroy();
 this.sprite=null;
 this.side=null;
-};return Pokemon;}();var
+};return Pokemon;}();
 
+
+
+
+
+
+var PLEDGE_SIDE_EFFECTS={
+firepledge:'Sea of Fire',
+waterpledge:'Rainbow',
+grasspledge:'Swamp',
+electricpledge:'Spotlight',
+icepledge:'Frost',
+fightingpledge:'Discipline',
+poisonpledge:'Toxic Mist',
+psychicpledge:'Psychic Shield',
+dragonpledge:'Intimidation',
+ghostpledge:'Haunting',
+darkpledge:'Murk',
+steelpledge:'Iron Wall'
+};var
 
 Side=function(){
 
@@ -731,6 +750,8 @@ if(this.sideConditions[condition]){
 if(condition==='spikes'||condition==='toxicspikes'){
 this.sideConditions[condition][1]++;
 }
+
+if(condition in PLEDGE_SIDE_EFFECTS)this.sideConditions[condition][2]=4;
 this.battle.scene.addSideCondition(this.n,condition);
 return;
 }
@@ -775,16 +796,11 @@ case'gmaxvinelash':
 case'gmaxcannonade':
 this.sideConditions[condition]=[effect.name,1,4,0];
 break;
-case'grasspledge':
-this.sideConditions[condition]=['Swamp',1,4,0];
-break;
-case'waterpledge':
-this.sideConditions[condition]=['Rainbow',1,4,0];
-break;
-case'firepledge':
-this.sideConditions[condition]=['Sea of Fire',1,4,0];
-break;
 default:
+if(condition in PLEDGE_SIDE_EFFECTS){
+this.sideConditions[condition]=[PLEDGE_SIDE_EFFECTS[condition],1,4,0];
+break;
+}
 this.sideConditions[condition]=[effect.name,1,0,0];
 break;
 }
@@ -1496,7 +1512,8 @@ this.scene.updateWeather();
 };_proto3.
 swapSideConditions=function swapSideConditions(){
 var sideConditions=[
-'mist','lightscreen','reflect','spikes','safeguard','tailwind','toxicspikes','stealthrock','waterpledge','firepledge','grasspledge','stickyweb','auroraveil','gmaxsteelsurge','gmaxcannonade','gmaxvinelash','gmaxwildfire'];
+'mist','lightscreen','reflect','spikes','safeguard','tailwind','toxicspikes','stealthrock','stickyweb','auroraveil','gmaxsteelsurge','gmaxcannonade','gmaxvinelash','gmaxwildfire'].concat(
+Object.keys(PLEDGE_SIDE_EFFECTS));
 
 if(this.gameType==='freeforall'){
 
@@ -3167,10 +3184,10 @@ case'gmaxwildfire':
 case'gmaxvolcalith':
 case'gmaxvinelash':
 case'gmaxcannonade':
-case'grasspledge':
-case'firepledge':
-case'waterpledge':
 this.scene.updateWeather();
+break;
+default:
+if(_effect18.id in PLEDGE_SIDE_EFFECTS)this.scene.updateWeather();
 break;
 }
 this.log(args,kwArgs);

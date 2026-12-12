@@ -543,6 +543,12 @@
 
 		// name
 		var name = move.name;
+		// display name from the text data, e.g. Fire Pledge -> Pyre Pledge (Entomon type names)
+		var textName = this.dex().text.get(move).name;
+		if (textName && textName !== name) {
+			name = BattleLog.escapeHTML(textName);
+			matchLength = 0;
+		}
 		var tagStart = (name.substr(0, 12) === 'Hidden Power' ? 12 : 0);
 		if (tagStart) name = name.substr(0, tagStart);
 		if (matchLength) {
@@ -598,6 +604,9 @@
 
 		// name
 		var name = move.name;
+		// display name from the text data, e.g. Fire Pledge -> Pyre Pledge (Entomon type names)
+		var textName = this.dex().text.get(move).name;
+		if (textName && textName !== name) name = BattleLog.escapeHTML(textName);
 		var tagStart = (name.substr(0, 12) === 'Hidden Power' ? 12 : 0);
 		if (tagStart) name = name.substr(0, tagStart) + '<small>' + move.name.substr(tagStart) + '</small>';
 		buf += '<span class="col movenamecol">' + name + '</span> ';
@@ -642,6 +651,9 @@
 
 		// name
 		var name = move.name;
+		// display name from the text data, e.g. Fire Pledge -> Pyre Pledge (Entomon type names)
+		var textName = this.dex().text.get(move).name;
+		if (textName && textName !== name) name = BattleLog.escapeHTML(textName);
 		if (name.substr(0, 12) === 'Hidden Power') name = 'Hidden Power';
 		buf += '<span class="col shortmovenamecol">' + name + '</span> ';
 

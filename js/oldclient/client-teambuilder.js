@@ -3404,6 +3404,11 @@
 			var inputName = this.curChartName;
 			var input = this.$('input[name=' + inputName + ']');
 			if (this.chartSetCustom(input.val())) return;
+			if (inputName.substr(0, 4) === 'move') {
+				// store a move under its display name, e.g. Fire Pledge -> Pyre Pledge (aliases resolve it)
+				var chosenMove = this.curTeam.dex.moves.get(val);
+				if (chosenMove.exists) val = this.curTeam.dex.text.get(chosenMove).name || val;
+			}
 			input.val(val).removeClass('incomplete');
 			switch (inputName) {
 			case 'pokemon':

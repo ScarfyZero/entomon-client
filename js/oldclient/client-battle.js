@@ -702,7 +702,8 @@
 				for (var i = 0; i < curActive.moves.length; i++) {
 					var moveData = curActive.moves[i];
 					var move = this.battle.dex.moves.get(moveData.move);
-					var name = move.name;
+					// display name from the text data, e.g. Fire Pledge -> Pyre Pledge
+					var name = this.battle.dex.text.get(move).name || move.name;
 					var pp = moveData.pp + '/' + moveData.maxpp;
 					if (!moveData.maxpp) pp = '&ndash;';
 					if (move.id === 'Struggle' || move.id === 'Recharge') pp = '&ndash;';
