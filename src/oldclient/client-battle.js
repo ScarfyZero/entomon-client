@@ -1,5 +1,33 @@
 (function ($) {
 
+	/**
+	 * Entomon Unite: what each primary type does, shown on the Unite checkbox (hover).
+	 * Keys are internal type names; the text uses display names. Keep in step with
+	 * unite() in the server's data/mods/entomon/scripts.ts.
+	 */
+	var UNITE_DESCRIPTIONS = {
+		Normal: "Typeless: no effect (Scarfy: Swarmin, needs a partner)",
+		Fire: "Pyre: harsh sunlight for 5 turns",
+		Water: "Aquatic: both Entomon Sp. Def +1",
+		Grass: "Flora: heals your team 25% (33% with two Flora)",
+		Electric: "Radiant: Electric Terrain",
+		Ice: "Cryo: each foe Speed -1",
+		Fighting: "Martial: both Entomon Attack +1",
+		Poison: "Toxic: each foe gains a poison stack",
+		Ground: "Terra: a layer of Spikes on the foe's side",
+		Flying: "Aerial: Tailwind on your side",
+		Psychic: "Mental: both Entomon Sp. Atk +1",
+		Bug: "Geno: clears every stat change on the field first",
+		Dragon: "Beast: each foe Attack -1",
+		Ghost: "Phantom: each foe Sp. Atk -1",
+		Rock: "Paleo: Stealth Rock on the foe's side",
+		Dark: "Abyssal: each foe accuracy -1",
+		Steel: "Metal: both Entomon Defense +1",
+		Fairy: "Mystic: Wonder Room for 5 turns"
+	};
+	var UNITE_RULES = "Unite: once per battle. In Doubles your partner joins. Each Entomon's primary type adds an effect " +
+		"that applies to both of your Entomon. Stat changes stack; field and side effects happen once.";
+
 	var BattleRoom = this.BattleRoom = ConsoleRoom.extend({
 		type: 'battle',
 		title: '',
@@ -752,7 +780,10 @@
 					checkboxes.push('<label class="megaevo"><input type="checkbox" name="dynamax" />&nbsp;Dynamax</label>');
 				}
 				if (canTerastallize) {
-					checkboxes.push('<label class="megaevo"><input type="checkbox" name="terastallize" />&nbsp;Unite</label>');
+					var uniteMon = this.battle.myPokemon && this.battle.myPokemon[pos];
+					var uniteType = uniteMon ? this.battle.dex.species.get(uniteMon.speciesForme).types[0] : '';
+					var uniteTitle = UNITE_RULES + "\n" + (UNITE_DESCRIPTIONS[uniteType] || "");
+					checkboxes.push('<label class="megaevo" title="' + BattleLog.escapeHTML(uniteTitle) + '"><input type="checkbox" name="terastallize" />&nbsp;Unite</label>');
 				}
 				if (checkboxes.length) {
 					moveMenu += '<div class="megaevo-box">' + checkboxes.join('') + '</div>';
@@ -1040,7 +1071,7 @@
 								targetPos = parts[3];
 							}
 							if (targetPos === 'terastallize') {
-								buf += 'Terastallize, then ';
+								buf += 'Unite, then ';
 								targetPos = parts[3];
 							}
 							if (targetPos) {
