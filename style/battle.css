@@ -439,6 +439,14 @@ License: GPLv2
 	background: #E6E0AC url(../fx/weather-sandstorm.png) no-repeat scroll left top;
 	color: #554433;
 }
+/* Entomon: Toxic Mist (Toxic Pledge combo) - the sandstorm texture, recoloured poisonous purple to green
+   (the gradient's hue over the sand's light and shade) */
+.toxicmistweather {
+	background: linear-gradient(160deg, #9B4FC8 0%, #8A4FC0 30%, #5FA048 70%, #45B83A 100%) no-repeat scroll left top,
+		#8E6AA8 url(../fx/weather-sandstorm.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #3D1F4F;
+}
 .snowscapeweather,
 .hailweather {
 	background: #AADDEE url(../fx/weather-hail.png) no-repeat scroll left top;
