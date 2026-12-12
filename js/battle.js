@@ -752,6 +752,8 @@ this.sideConditions[condition][1]++;
 }
 
 if(condition in PLEDGE_SIDE_EFFECTS)this.sideConditions[condition][2]=4;
+
+if(condition==='tailwind')this.sideConditions[condition][2]=persist?6:4;
 this.battle.scene.addSideCondition(this.n,condition);
 return;
 }

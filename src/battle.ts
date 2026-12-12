@@ -752,6 +752,8 @@ export class Side {
 			}
 			// Entomon Pledge combo effects are renewed (4 turns again) when used again
 			if (condition in PLEDGE_SIDE_EFFECTS) this.sideConditions[condition][2] = 4;
+			// Entomon: Aerial Unite renews a Tailwind that's already up (a silent -sidestart)
+			if (condition === 'tailwind') this.sideConditions[condition][2] = persist ? 6 : 4;
 			this.battle.scene.addSideCondition(this.n, condition);
 			return;
 		}
