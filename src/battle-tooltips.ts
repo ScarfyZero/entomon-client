@@ -37,6 +37,12 @@ export class ModifiableValue {
 		this.abilityName = this.battle.dex.abilities.get(ability).name;
 		this.weatherName = this.battle.dex.moves.get(battle.weather).exists ?
 			this.battle.dex.moves.get(battle.weather).name : this.battle.dex.abilities.get(battle.weather).name;
+		// Entomon: a weather that is neither a move nor an ability (Toxic Mist, the Toxic Pledge combo)
+		// goes by its display name, so weather checks (Weather Ball) see it
+		if (battle.weather && !this.battle.dex.moves.get(battle.weather).exists &&
+			!this.battle.dex.abilities.get(battle.weather).exists) {
+			this.weatherName = BattleTextParser.weatherName(battle.weather);
+		}
 	}
 	reset(value = 0, isAccuracy?: boolean) {
 		this.value = value;
@@ -1793,6 +1799,10 @@ export class BattleTooltips {
 				case 'hail':
 				case 'snowscape':
 					moveType = 'Ice';
+					break;
+				case 'toxicmist':
+					// Entomon: Toxic Mist (Toxic Pledge combo) makes it Toxic type (internal Poison)
+					moveType = 'Poison';
 					break;
 				}
 			}

@@ -37,6 +37,12 @@ var ability=serverPokemon.ability||(pokemon==null?void 0:pokemon.ability)||serve
 this.abilityName=this.battle.dex.abilities.get(ability).name;
 this.weatherName=this.battle.dex.moves.get(battle.weather).exists?
 this.battle.dex.moves.get(battle.weather).name:this.battle.dex.abilities.get(battle.weather).name;
+
+
+if(battle.weather&&!this.battle.dex.moves.get(battle.weather).exists&&
+!this.battle.dex.abilities.get(battle.weather).exists){
+this.weatherName=BattleTextParser.weatherName(battle.weather);
+}
 }var _proto=ModifiableValue.prototype;_proto.
 reset=function reset(){var value=arguments.length>0&&arguments[0]!==undefined?arguments[0]:0;var isAccuracy=arguments.length>1?arguments[1]:undefined;
 this.value=value;
@@ -1793,6 +1799,10 @@ break;
 case'hail':
 case'snowscape':
 moveType='Ice';
+break;
+case'toxicmist':
+
+moveType='Poison';
 break;
 }
 }
