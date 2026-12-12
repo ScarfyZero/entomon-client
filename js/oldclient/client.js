@@ -287,6 +287,12 @@ function toId() {
 			}
 
 			if (this.get('userid') !== userid) {
+				if (Config.directLogin && !this.directLoginNeedsAuth[userid]) {
+					// Server has noguestsecurity: take the name directly, no login server.
+					// Names with rank get "nametaken" back and fall back to the password login.
+					app.send('/trn ' + name);
+					return;
+				}
 				var self = this;
 				$.post(this.getActionPHP(), {
 					act: 'getassertion',
@@ -327,6 +333,9 @@ function toId() {
 			}), 'text');
 		},
 		challstr: '',
+		/** Config.directLogin: userids the server said need a login token (they use the password login) */
+		directLoginNeedsAuth: {},
+		directLoginStorageKey: 'showdown_directlogin_name',
 		receiveChallstr: function (challstr) {
 			if (challstr) {
 				/**
@@ -341,6 +350,20 @@ function toId() {
 				 * See `finishRename` above for a list of events this can emit.
 				 */
 				this.challstr = challstr;
+				if (Config.directLogin) {
+					// Reuse the last name this browser used on this server (no login server pop-up)
+					this.loaded = true;
+					var savedName = '';
+					try {
+						savedName = localStorage.getItem(this.directLoginStorageKey) || '';
+					} catch (e) {}
+					if (savedName && toUserid(savedName)) {
+						this.rename(savedName);
+					} else {
+						app.topbar.updateUserbar();
+					}
+					return;
+				}
 				var self = this;
 				$.post(this.getActionPHP(), {
 					act: 'upkeep',
@@ -369,10 +392,17 @@ function toId() {
 		 * Log out from the server (but remain connected as a guest).
 		 */
 		logout: function () {
-			$.post(this.getActionPHP(), {
-				act: 'logout',
-				userid: this.get('userid')
-			});
+			if (Config.directLogin) {
+				// forget the saved name so reconnecting doesn't take it again
+				try {
+					localStorage.removeItem(this.directLoginStorageKey);
+				} catch (e) {}
+			} else {
+				$.post(this.getActionPHP(), {
+					act: 'logout',
+					userid: this.get('userid')
+				});
+			}
 			app.send('/logout');
 			app.trigger('init:socketclosed', "You have been logged out and disconnected.<br /><br />If you wanted to change your name while staying connected, use the 'Change Name' button or the '/nick' command.", false);
 			app.socket.close();
@@ -1153,7 +1183,12 @@ function toId() {
 				var named = !!+parts[2];
 
 				var userid = toUserid(parsed.name);
-				if (userid === this.user.get('userid') && parsed.name !== this.user.get('name')) {
+				if (Config.directLogin && named && userid && userid.slice(0, 5) !== 'guest') {
+					try {
+						localStorage.setItem(this.user.directLoginStorageKey, parsed.name);
+					} catch (e) {}
+				}
+				if (!Config.directLogin && userid === this.user.get('userid') && parsed.name !== this.user.get('name')) {
 					$.post(app.user.getActionPHP(), {
 						act: 'changeusername',
 						username: parsed.name
@@ -1191,6 +1226,13 @@ function toId() {
 				break;
 
 			case 'nametaken':
+				if (Config.directLogin && parts[1] && /authentication token/.test(parts[2] || '') &&
+					!this.user.directLoginNeedsAuth[toUserid(parts[1])]) {
+					// This name has rank on the server: log in with its pokemonshowdown.com password instead
+					this.user.directLoginNeedsAuth[toUserid(parts[1])] = true;
+					this.user.rename(parts[1]);
+					break;
+				}
 				app.addPopup(LoginPopup, { name: parts[1] || '', error: parts[2] || '' });
 				break;
 

@@ -20,6 +20,8 @@
 				document.head.appendChild(scriptEl);
 			}
 			Config.testclient = true;
+			// Entomon server uses noguestsecurity: pick names without the login server, and reuse the last name
+			Config.directLogin = true;
 			(function() {
 				if (location.search !== '') {
 					var m = /\?~~(([^:\/]*)(:[0-9]*)?)/.exec(location.search);
