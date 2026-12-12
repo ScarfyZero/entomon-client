@@ -1847,7 +1847,20 @@ export class BattleTooltips {
 				break;
 			}
 		}
-
+		// Scarfy Blast's type depends on the Scarfy forme
+		if (move.id === 'scarfyblast') {
+			switch (pokemon.getSpeciesForme()) {
+			case 'Scarfy-Steel':
+				moveType = 'Steel';
+				break;
+			case 'Scarfy-Electric':
+				moveType = 'Electric';
+				break;
+			case 'Scarfy-Water':
+				moveType = 'Water';
+				break;
+			}
+		}
 		// Other abilities that change the move type.
 		const noTypeOverride = [
 			'judgment', 'multiattack', 'naturalgift', 'revelationdance', 'struggle', 'technoblast', 'terrainpulse', 'weatherball',
@@ -2217,7 +2230,7 @@ export class BattleTooltips {
 				return value;
 			}
 			if (move.id === 'sheercold' && this.battle.gen >= 7 && !this.pokemonHasType(pokemon, 'Ice')) {
-				value.set(20, 'not Ice-type');
+				value.set(20, `not ${Dex.getTypeName('Ice')}-type`);
 			}
 			if (target) {
 				if (pokemon.level < target.level) {

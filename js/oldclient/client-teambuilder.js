@@ -1356,7 +1356,7 @@
 					}
 				}
 				if (this.curTeam.gen === 9 && !isChampions) {
-					buf += '<span class="detailcell"><label>Tera Type</label>' + (set.teraType || species.requiredTeraType || species.types[0]) + '</span>';
+					buf += '<span class="detailcell"><label>Tera Type</label>' + BattleLog.escapeHTML(Dex.getTypeName(set.teraType || species.requiredTeraType || species.types[0])) + '</span>';
 				}
 			}
 			buf += '</button></div></div>';
@@ -2972,7 +2972,7 @@
 				var types = Dex.types.all();
 				for (var i = 0; i < types.length; i++) {
 					if (types[i].HPivs) {
-						buf += '<option value="' + types[i].name + '"' + (set.hpType === types[i].name ? ' selected="selected"' : '') + '>' + types[i].name + '</option>';
+						buf += '<option value="' + types[i].name + '"' + (set.hpType === types[i].name ? ' selected="selected"' : '') + '>' + BattleLog.escapeHTML(Dex.getTypeName(types[i].name)) + '</option>';
 					}
 				}
 				buf += '</select></div></div>';
@@ -2984,7 +2984,7 @@
 				var types = Dex.types.all();
 				var teraType = set.teraType || species.requiredTeraType || species.types[0];
 				for (var i = 0; i < types.length; i++) {
-					buf += '<option value="' + types[i].name + '"' + (teraType === types[i].name ? ' selected="selected"' : '') + '>' + types[i].name + '</option>';
+					buf += '<option value="' + types[i].name + '"' + (teraType === types[i].name ? ' selected="selected"' : '') + '>' + BattleLog.escapeHTML(Dex.getTypeName(types[i].name)) + '</option>';
 				}
 				buf += '</select></div></div>';
 			}
@@ -3098,7 +3098,7 @@
 					}
 				}
 				if (this.curTeam.gen === 9 && !isChampions) {
-					buf += '<span class="detailcell"><label>Tera Type</label>' + (set.teraType || species.requiredTeraType || species.types[0]) + '</span>';
+					buf += '<span class="detailcell"><label>Tera Type</label>' + BattleLog.escapeHTML(Dex.getTypeName(set.teraType || species.requiredTeraType || species.types[0])) + '</span>';
 				}
 			}
 			this.$('button[name=details]').html(buf);

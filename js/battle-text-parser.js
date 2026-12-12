@@ -979,12 +979,12 @@ var _id5=BattleTextParser.effectId(_effect4);
 if(_id5==='typechange'){
 var _template1=this.template('typeChange',kwArgs.from);
 return _line4+this.render(_template1,{
-POKEMON:this.pokemon(_pokemon1),TYPE:_arg2,SOURCE:this.pokemon(kwArgs.of)
+POKEMON:this.pokemon(_pokemon1),TYPE:Dex.getTypeName(_arg2),SOURCE:this.pokemon(kwArgs.of)
 });
 }
 if(_id5==='typeadd'){
 var _template10=this.template('typeAdd',kwArgs.from);
-return _line4+this.render(_template10,{POKEMON:this.pokemon(_pokemon1),TYPE:_arg2});
+return _line4+this.render(_template10,{POKEMON:this.pokemon(_pokemon1),TYPE:Dex.getTypeName(_arg2)});
 }
 if(_id5.startsWith('stockpile')){
 var _num2=_id5.slice(9);
@@ -1644,7 +1644,7 @@ var _id14='';
 var _templateId10=cmd.slice(1);
 var _template68=this.template(_templateId10,_id14);
 var _pokemonName=this.pokemon(_pokemon34);
-return this.render(_template68,{POKEMON:_pokemonName,TYPE:type});
+return this.render(_template68,{POKEMON:_pokemonName,TYPE:Dex.getTypeName(type)});
 }
 
 case'-zpower':{

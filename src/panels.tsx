@@ -1746,6 +1746,13 @@ export function PSIcon(
 		if (props.new) {
 			return <span class={`typeicon typeicon-${typeName}${props.tera ? ' tera' : ''}`}>{TL(type)}</span>;
 		}
+		if (Dex.typeIconMode === 'text') {
+			const label = Dex.getTypeName(typeName);
+			return <span
+				class={`typebadge typetile-${typeName.replace(/[^A-Za-z]/g, '')}${props.tera ? ' tera' : ''}${props.b ? ' b' : ''}`}
+				title={label} style="vertical-align:middle"
+			>{label}</span>;
+		}
 		const sanitizedType = typeName.replace(/\?/g, '%3f');
 		return <img
 			src={`${Dex.resourcePrefix}sprites/types/${sanitizedType}.png`} alt={TL.type[typeName] || typeName}

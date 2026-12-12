@@ -979,12 +979,12 @@ export class BattleTextParser {
 			if (id === 'typechange') {
 				const template = this.template('typeChange', kwArgs.from);
 				return line1 + this.render(template, {
-					POKEMON: this.pokemon(pokemon), TYPE: arg3, SOURCE: this.pokemon(kwArgs.of),
+					POKEMON: this.pokemon(pokemon), TYPE: Dex.getTypeName(arg3), SOURCE: this.pokemon(kwArgs.of),
 				});
 			}
 			if (id === 'typeadd') {
 				const template = this.template('typeAdd', kwArgs.from);
-				return line1 + this.render(template, { POKEMON: this.pokemon(pokemon), TYPE: arg3 });
+				return line1 + this.render(template, { POKEMON: this.pokemon(pokemon), TYPE: Dex.getTypeName(arg3) });
 			}
 			if (id.startsWith('stockpile')) {
 				const num = id.slice(9);
@@ -1644,7 +1644,7 @@ export class BattleTextParser {
 			let templateId = cmd.slice(1);
 			let template = this.template(templateId, id);
 			const pokemonName = this.pokemon(pokemon);
-			return this.render(template, { POKEMON: pokemonName, TYPE: type });
+			return this.render(template, { POKEMON: pokemonName, TYPE: Dex.getTypeName(type) });
 		}
 
 		case '-zpower': {

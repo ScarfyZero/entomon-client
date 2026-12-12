@@ -110,6 +110,7 @@
 			var text = this.filters[i][1];
 			if (this.filters[i][0] === 'move') text = Dex.moves.get(text).name;
 			if (this.filters[i][0] === 'pokemon') text = Dex.species.get(text).name;
+			if (this.filters[i][0] === 'type') text = BattleLog.escapeHTML(Dex.getTypeName(text));
 			buf += '<button class="filter" value="' + BattleLog.escapeHTML(this.filters[i].join(':')) + '">' + text + ' <i class="fa fa-times-circle"></i></button> ';
 		}
 		if (!q) buf += '<small style="color: #888">(backspace = delete filter)</small>';
@@ -681,8 +682,9 @@
 		var buf = '<li class="result"><a' + attrs + ' data-entry="type|' + BattleLog.escapeHTML(type.name) + '">';
 
 		// name
-		var name = type.name;
-		if (matchLength) {
+		var name = BattleLog.escapeHTML(Dex.getTypeName(type.name));
+		// Only bold the match when the shown name is the one that was searched
+		if (matchLength && name === type.name) {
 			name = name.substr(0, matchStart) + '<b>' + name.substr(matchStart, matchLength) + '</b>' + name.substr(matchStart + matchLength);
 		}
 		buf += '<span class="col namecol">' + name + '</span> ';

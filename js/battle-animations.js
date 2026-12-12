@@ -1438,9 +1438,7 @@ this.addSideCondition(siden,_id,true);
 };_proto.
 
 typeAnim=function typeAnim(pokemon,types){
-var result=BattleLog.escapeHTML(types).split('/').map(function(type){return"<img src=\""+
-Dex.resourcePrefix+"sprites/types/"+encodeURIComponent(type)+".png\" alt=\""+type+"\" class=\"pixelated\" />";}
-).join(' ');
+var result=types.split('/').map(function(type){return Dex.getTypeIcon(type);}).join(' ');
 this.resultAnim(pokemon,result,'neutral');
 };_proto.
 resultAnim=function resultAnim(pokemon,result,type){
@@ -2782,7 +2780,7 @@ if(symbol){
 buf+=" <img src=\""+Dex.resourcePrefix+"sprites/misc/"+symbol+".png\" alt=\""+symbol+"\" style=\"vertical-align:text-bottom;\" />";
 }
 if(pokemon.terastallized){
-buf+=" <img src=\""+Dex.resourcePrefix+"sprites/types/Tera"+pokemon.terastallized+".png\" alt=\"Tera-"+pokemon.terastallized+"\" style=\"vertical-align:text-bottom;\" height=\"16\" width=\"16\" />";
+buf+=" "+Dex.getTypeIcon(pokemon.terastallized,false,true);
 }
 
 buf+="</strong><div class=\"hpbar\"><div class=\"hptext\"></div><div class=\"hptextborder\"></div><div class=\"prevhp\"><div class=\"hp\"></div></div><div class=\"status\"></div>";
@@ -2859,16 +2857,16 @@ status+='<span class="par">PAR</span> ';
 status+='<span class="frz">FRZ</span> ';
 }
 if(pokemon.terastallized){
-status+="<img src=\""+Dex.resourcePrefix+"sprites/types/"+encodeURIComponent(pokemon.terastallized)+".png\" alt=\""+pokemon.terastallized+"\" class=\"pixelated\" /> ";
+status+=Dex.getTypeIcon(pokemon.terastallized)+" ";
 }else if((_pokemon$volatiles$ty=pokemon.volatiles.typechange)!=null&&_pokemon$volatiles$ty[1]){
 var types=pokemon.volatiles.typechange[1].split('/');for(var _i32=0;_i32<
 types.length;_i32++){var type=types[_i32];
-status+='<img src="'+Dex.resourcePrefix+'sprites/types/'+encodeURIComponent(type)+'.png" alt="'+type+'" class="pixelated" /> ';
+status+=Dex.getTypeIcon(type)+' ';
 }
 }
 if(pokemon.volatiles.typeadd){
 var _type=pokemon.volatiles.typeadd[1];
-status+='+<img src="'+Dex.resourcePrefix+'sprites/types/'+_type+'.png" alt="'+_type+'" class="pixelated" /> ';
+status+='+'+Dex.getTypeIcon(_type)+' ';
 }
 for(var stat in pokemon.boosts){
 if(pokemon.boosts[stat]){

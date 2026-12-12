@@ -1746,6 +1746,13 @@ var typeName=type.name||'???';
 if(props["new"]){
 return preact.h("span",{"class":"typeicon typeicon-"+typeName+(props.tera?' tera':'')},TL(type));
 }
+if(Dex.typeIconMode==='text'){
+var label=Dex.getTypeName(typeName);
+return preact.h("span",{
+"class":"typebadge typetile-"+typeName.replace(/[^A-Za-z]/g,'')+(props.tera?' tera':'')+(props.b?' b':''),
+title:label,style:"vertical-align:middle"},
+label);
+}
 var sanitizedType=typeName.replace(/\?/g,'%3f');
 return preact.h("img",{
 src:Dex.resourcePrefix+"sprites/types/"+sanitizedType+".png",alt:TL.type[typeName]||typeName,

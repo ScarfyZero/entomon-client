@@ -1255,11 +1255,42 @@ export const Dex = new class implements ModdedDex {
 		return `background:transparent url(${Dex.resourcePrefix}sprites/itemicons-sheet.png?v1) no-repeat scroll -${left}px -${top}px`;
 	}
 
-	getTypeIcon(type: string | null, b?: boolean) { // b is just for utilichart.js
+	/**
+	 * How type icons are drawn:
+	 * - 'text': a coloured badge showing the display name from TL.type (data/text TypeNames)
+	 * - 'image': the type images in sprites/types/ (e.g. custom badge images)
+	 */
+	typeIconMode: 'text' | 'image' = 'text';
+
+	/**
+	 * Display name of a type (internal name in, player-facing name out).
+	 * Also accepts combined types like "Fire/Water".
+	 */
+	getTypeName(type: string | null | undefined): string {
+		if (!type) return '';
+		if (type.includes('/')) return type.split('/').map(t => this.getTypeName(t)).join('/');
+		const name = this.types.get(type).name || type;
+		return TL.type[name] || name;
+	}
+
+	getTypeIcon(type: string | null, b?: boolean, tera?: boolean) { // b is just for utilichart.js
+		if (this.typeIconMode === 'image') return this.getTypeImage(type, b, tera);
+		type = this.types.get(type).name;
+		if (!type) type = '???';
+		const label = BattleLog.escapeHTML(this.getTypeName(type));
+		const typeClass = type.replace(/[^A-Za-z]/g, '');
+		return `<span class="typebadge typetile-${typeClass}${tera ? ' tera' : ''}${b ? ' b' : ''}" title="${label}">${label}</span>`;
+	}
+
+	/** Image version of getTypeIcon. Chat <psicon type> always uses this (it can't hold text). */
+	getTypeImage(type: string | null, b?: boolean, tera?: boolean) {
 		type = this.types.get(type).name;
 		if (!type) type = '???';
 		let sanitizedType = type.replace(/\?/g, '%3f');
-		const alt = BattleLog.escapeHTML(TL.type[type] || type);
+		const alt = BattleLog.escapeHTML(this.getTypeName(type));
+		if (tera) {
+			return `<img src="${Dex.resourcePrefix}sprites/types/Tera${sanitizedType}.png" alt="${alt}" style="vertical-align:text-bottom;" height="16" width="16" />`;
+		}
 		return `<img src="${Dex.resourcePrefix}sprites/types/${sanitizedType}.png" alt="${alt}" height="14" width="32" class="pixelated${b ? ' b' : ''}" />`;
 	}
 
