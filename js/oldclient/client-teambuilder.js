@@ -1355,7 +1355,7 @@
 						buf += '<span class="detailcell"><label>Gmax</label>' + (set.gigantamax || species.forme === 'Gmax' ? 'Yes' : 'No') + '</span>';
 					}
 				}
-				if (this.curTeam.gen === 9 && !isChampions) {
+				if (this.curTeam.gen === 9 && !isChampions && !this.curTeam.format.includes('entomon')) { // Entomon: Unite, no Tera Type
 					buf += '<span class="detailcell"><label>Tera Type</label>' + BattleLog.escapeHTML(Dex.getTypeName(set.teraType || species.requiredTeraType || species.types[0])) + '</span>';
 				}
 			}
@@ -2978,7 +2978,7 @@
 				buf += '</select></div></div>';
 			}
 
-			if (this.curTeam.gen === 9 && !isChampions) {
+			if (this.curTeam.gen === 9 && !isChampions && !this.curTeam.format.includes('entomon')) { // Entomon: Unite, no Tera Type
 				buf += '<div class="formrow"><label class="formlabel" title="Tera Type">Tera Type:</label><div>';
 				buf += '<select name="teratype" class="button">';
 				var types = Dex.types.all();
@@ -3097,7 +3097,7 @@
 						buf += '<span class="detailcell"><label>Gmax</label>' + (set.gigantamax || species.forme === 'Gmax' ? 'Yes' : 'No') + '</span>';
 					}
 				}
-				if (this.curTeam.gen === 9 && !isChampions) {
+				if (this.curTeam.gen === 9 && !isChampions && !this.curTeam.format.includes('entomon')) { // Entomon: Unite, no Tera Type
 					buf += '<span class="detailcell"><label>Tera Type</label>' + BattleLog.escapeHTML(Dex.getTypeName(set.teraType || species.requiredTeraType || species.types[0])) + '</span>';
 				}
 			}
