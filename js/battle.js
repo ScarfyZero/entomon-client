@@ -3253,6 +3253,11 @@ pwName=PLEDGE_FIELD_EFFECTS[_effect21.id];
 _minTimeLeft=4;
 if(this.hasPseudoWeather(pwName))this.removePseudoWeather(pwName);
 }
+if(_effect21.id==='trickroom'&&_fromeffect5.id==='fairypledge'){
+
+_minTimeLeft=2;
+this.removePseudoWeather(_effect21.name);
+}
 this.addPseudoWeather(pwName,_minTimeLeft,_maxTimeLeft);
 
 switch(_effect21.id){

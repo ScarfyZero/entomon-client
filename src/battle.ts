@@ -3253,6 +3253,11 @@ export class Battle {
 				minTimeLeft = 4;
 				if (this.hasPseudoWeather(pwName)) this.removePseudoWeather(pwName);
 			}
+			if (effect.id === 'trickroom' && fromeffect.id === 'fairypledge') {
+				// Entomon Warp (Mystic Pledge combo): a silent follow-up line, Trick Room lasts 2 turns
+				minTimeLeft = 2;
+				this.removePseudoWeather(effect.name);
+			}
 			this.addPseudoWeather(pwName, minTimeLeft, maxTimeLeft);
 
 			switch (effect.id) {
