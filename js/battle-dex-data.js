@@ -73,7 +73,9 @@ BattleFormat=
 
 
 
-function BattleFormat(name,data){this.id=void 0;this.name=void 0;this.effectType='Format';this.gen=void 0;this.mod=void 0;this.team=null;this.section='';this.column=0;this.searchShow=undefined;this.challengeShow=undefined;this.tournamentShow=undefined;this.bestOfDefault=undefined;this.teraPreviewDefault=undefined;this.itemClauseDefault=undefined;this.rated=false;this.teambuilderLevel=undefined;this.partner=undefined;this.teambuilderFormat=undefined;this.battleFormat=undefined;this.isTeambuilderFormat=false;this.isLetsGo=void 0;this.isNatDex=void 0;this.isBDSP=void 0;this.isChampions=void 0;this.allowMultipleMegas=void 0;this.formeLegality='normal';this.abilityLegality='normal';this.defaultLevel=100;
+
+
+function BattleFormat(name,data){this.id=void 0;this.name=void 0;this.effectType='Format';this.gen=void 0;this.mod=void 0;this.team=null;this.section='';this.column=0;this.searchShow=undefined;this.challengeShow=undefined;this.tournamentShow=undefined;this.bestOfDefault=undefined;this.teraPreviewDefault=undefined;this.itemClauseDefault=undefined;this.rated=false;this.teambuilderLevel=undefined;this.partner=undefined;this.teambuilderFormat=undefined;this.battleFormat=undefined;this.isTeambuilderFormat=false;this.isLetsGo=void 0;this.isNatDex=void 0;this.isBDSP=void 0;this.isChampions=void 0;this.isEntomon=void 0;this.allowMultipleMegas=void 0;this.formeLegality='normal';this.abilityLegality='normal';this.defaultLevel=100;
 this.id=toID(name);
 this.name=name;
 var id=this.id;
@@ -82,6 +84,7 @@ this.isLetsGo=id.includes('letsgo');
 this.isNatDex=id.includes('nationaldex')||id.includes('natdex');
 this.isBDSP=id.includes('bdsp');
 this.isChampions=id.includes('champions');
+this.isEntomon=id.includes('entomon');
 this.allowMultipleMegas=id.includes('mega');
 this.mod="gen"+this.gen;
 if(this.gen===7&&this.isLetsGo)this.mod='gen7letsgo';

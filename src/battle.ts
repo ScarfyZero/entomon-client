@@ -477,7 +477,7 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 		// this.lastMove = pokemon.lastMove; // I think
 		if (copySource === 'batonpass') {
 			const volatilesToRemove = [
-				'airballoon', 'attract', 'autotomize', 'disable', 'encore', 'foresight', 'gmaxchistrike', 'imprison', 'laserfocus', 'mimic', 'miracleeye', 'nightmare', 'saltcure', 'smackdown', 'stockpile1', 'stockpile2', 'stockpile3', 'syrupbomb', 'torment', 'typeadd', 'typechange', 'yawn',
+				'airballoon', 'airborne', 'attract', 'autotomize', 'disable', 'encore', 'foresight', 'gmaxchistrike', 'imprison', 'laserfocus', 'mimic', 'miracleeye', 'nightmare', 'saltcure', 'smackdown', 'stockpile1', 'stockpile2', 'stockpile3', 'syrupbomb', 'torment', 'typeadd', 'typechange', 'yawn',
 			];
 			for (const statName of Dex.statNamesExceptHP) {
 				volatilesToRemove.push('protosynthesis' + statName);
@@ -519,7 +519,8 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 		} else {
 			types = this.getSpecies(serverPokemon).types;
 		}
-		if (this.hasTurnstatus('roost' as ID) && types.includes('Flying')) {
+		// Entomon: Roost keeps the Flying (Aerial) type
+		if (this.hasTurnstatus('roost' as ID) && types.includes('Flying') && !this.side.battle.format.isEntomon) {
 			types = types.filter(typeName => typeName !== 'Flying');
 			if (!types.length) types = ['Normal'];
 		}
@@ -545,6 +546,12 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 		if (item === 'ironball') {
 			return true;
 		}
+		// Entomon airborne rework: the server's `airborne` volatile ungrounds (except on a Roost turn);
+		// being Flying (Aerial) type no longer does by itself
+		const isEntomon = battle.format.isEntomon;
+		if (isEntomon && this.volatiles['airborne'] && !this.hasTurnstatus('roost' as ID)) {
+			return false;
+		}
 		if (ability === 'levitate' || ability === 'eelevate') {
 			return false;
 		}
@@ -554,6 +561,7 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 		if (item === 'airballoon') {
 			return false;
 		}
+		if (isEntomon) return true;
 		return !this.getTypeList(serverPokemon).includes('Flying');
 	}
 	effectiveAbility(serverPokemon?: ServerPokemon) {
@@ -2936,7 +2944,8 @@ export class Battle {
 		case '-singleturn': {
 			let poke = this.getPokemon(args[1])!;
 			let effect = Dex.getEffect(args[2]);
-			if (effect.id === 'roost' && !poke.getTypeList().includes('Flying')) {
+			// (Entomon: any airborne Pokemon is grounded by Roost, so always track it)
+			if (effect.id === 'roost' && !poke.getTypeList().includes('Flying') && !this.format.isEntomon) {
 				break;
 			}
 			poke.addTurnstatus(effect.id);

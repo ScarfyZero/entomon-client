@@ -1863,6 +1863,7 @@ export class PokemonSprite extends Sprite {
 		mustrecharge: ['Must recharge', 'bad'],
 		bide: ['Bide', 'good'],
 		magnetrise: ['Magnet Rise', 'good'],
+		airborne: ['Airborne', 'good'], // Entomon airborne rework
 		smackdown: ['Smack Down', 'bad'],
 		focusenergy: ['Critical Hit Boost', 'good'],
 		dragoncheer: ['Critical Hit Boost', 'good'],

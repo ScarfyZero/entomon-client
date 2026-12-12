@@ -477,7 +477,7 @@ this.volatiles=pokemon.volatiles;
 
 if(copySource==='batonpass'){
 var volatilesToRemove=[
-'airballoon','attract','autotomize','disable','encore','foresight','gmaxchistrike','imprison','laserfocus','mimic','miracleeye','nightmare','saltcure','smackdown','stockpile1','stockpile2','stockpile3','syrupbomb','torment','typeadd','typechange','yawn'];for(var _i4=0,_Dex$statNamesExceptH2=
+'airballoon','airborne','attract','autotomize','disable','encore','foresight','gmaxchistrike','imprison','laserfocus','mimic','miracleeye','nightmare','saltcure','smackdown','stockpile1','stockpile2','stockpile3','syrupbomb','torment','typeadd','typechange','yawn'];for(var _i4=0,_Dex$statNamesExceptH2=
 
 Dex.statNamesExceptHP;_i4<_Dex$statNamesExceptH2.length;_i4++){var statName=_Dex$statNamesExceptH2[_i4];
 volatilesToRemove.push('protosynthesis'+statName);
@@ -519,7 +519,8 @@ types=this.moddedType;
 }else{
 types=this.getSpecies(serverPokemon).types;
 }
-if(this.hasTurnstatus('roost')&&types.includes('Flying')){
+
+if(this.hasTurnstatus('roost')&&types.includes('Flying')&&!this.side.battle.format.isEntomon){
 types=types.filter(function(typeName){return typeName!=='Flying';});
 if(!types.length)types=['Normal'];
 }
@@ -545,6 +546,12 @@ item='';
 if(item==='ironball'){
 return true;
 }
+
+
+var isEntomon=battle.format.isEntomon;
+if(isEntomon&&this.volatiles['airborne']&&!this.hasTurnstatus('roost')){
+return false;
+}
 if(ability==='levitate'||ability==='eelevate'){
 return false;
 }
@@ -554,6 +561,7 @@ return false;
 if(item==='airballoon'){
 return false;
 }
+if(isEntomon)return true;
 return!this.getTypeList(serverPokemon).includes('Flying');
 };_proto.
 effectiveAbility=function effectiveAbility(serverPokemon){
@@ -2936,7 +2944,8 @@ break;
 case'-singleturn':{
 var _poke32=this.getPokemon(args[1]);
 var _effect15=Dex.getEffect(args[2]);
-if(_effect15.id==='roost'&&!_poke32.getTypeList().includes('Flying')){
+
+if(_effect15.id==='roost'&&!_poke32.getTypeList().includes('Flying')&&!this.format.isEntomon){
 break;
 }
 _poke32.addTurnstatus(_effect15.id);
