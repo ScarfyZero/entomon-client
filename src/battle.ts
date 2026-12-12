@@ -659,8 +659,8 @@ const PLEDGE_SIDE_EFFECTS: { [id: string]: string } = {
 	fightingpledge: 'Discipline',
 	psychicpledge: 'Psychic Shield',
 	rockpledge: 'Tar Pit',
-	dragonpledge: 'Intimidation',
-	ghostpledge: 'Haunting',
+	dragonpledge: 'Rend',
+	ghostpledge: 'Dread',
 	steelpledge: 'Iron Wall',
 };
 /** Entomon Pledge combo effects on the whole field (pseudo-weathers), by move id: their display names */

@@ -659,8 +659,8 @@ icepledge:'Frost',
 fightingpledge:'Discipline',
 psychicpledge:'Psychic Shield',
 rockpledge:'Tar Pit',
-dragonpledge:'Intimidation',
-ghostpledge:'Haunting',
+dragonpledge:'Rend',
+ghostpledge:'Dread',
 steelpledge:'Iron Wall'
 };
 
