@@ -10,7 +10,7 @@
 		Fire: "Pyre: harsh sunlight for 5 turns (renewed if already up)",
 		Water: "Aquatic: both Entomon Sp. Def +1",
 		Grass: "Flora: heals your team 25% (33% with two Flora)",
-		Electric: "Radiant: Electric Terrain for 5 turns (renewed if already up)",
+		Electric: "Radiant: both Entomon Speed +1",
 		Ice: "Cryo: each foe Speed -1",
 		Fighting: "Martial: both Entomon Attack +1",
 		Poison: "Toxic: each foe gains a poison stack",
@@ -20,10 +20,10 @@
 		Bug: "Geno: clears every stat change on the field first",
 		Dragon: "Beast: each foe Attack -1",
 		Ghost: "Phantom: each foe Sp. Atk -1",
-		Rock: "Paleo: Stealth Rock on the foe's side",
+		Rock: "Paleo: clears the current weather",
 		Dark: "Abyssal: each foe accuracy -1",
 		Steel: "Metal: both Entomon Defense +1",
-		Fairy: "Mystic: Wonder Room for 5 turns (renewed if already up)"
+		Fairy: "Mystic: cures your whole team's status and removes hazards from both sides"
 	};
 	var UNITE_RULES = "Unite: once per battle. In Doubles your partner joins. Each Entomon's primary type adds an effect " +
 		"that applies to both of your Entomon. Stat changes stack; field and side effects happen once.";
