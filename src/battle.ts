@@ -661,8 +661,11 @@ const PLEDGE_SIDE_EFFECTS: { [id: string]: string } = {
 	rockpledge: 'Tar Pit',
 	dragonpledge: 'Intimidation',
 	ghostpledge: 'Haunting',
-	darkpledge: 'Murk',
 	steelpledge: 'Iron Wall',
+};
+/** Entomon Pledge combo effects on the whole field (pseudo-weathers), by move id: their display names */
+const PLEDGE_FIELD_EFFECTS: { [id: string]: string } = {
+	darkpledge: 'Murk',
 };
 
 export class Side {
@@ -3243,7 +3246,14 @@ export class Battle {
 				if (this.gen > 6) maxTimeLeft = 8;
 			}
 			if (kwArgs.persistent) minTimeLeft += 2;
-			this.addPseudoWeather(effect.name, minTimeLeft, maxTimeLeft);
+			let pwName = effect.name;
+			if (effect.id in PLEDGE_FIELD_EFFECTS) {
+				// Entomon Pledge field effects (Murk): 4 turns; a silent restart renews the counter
+				pwName = PLEDGE_FIELD_EFFECTS[effect.id];
+				minTimeLeft = 4;
+				if (this.hasPseudoWeather(pwName)) this.removePseudoWeather(pwName);
+			}
+			this.addPseudoWeather(pwName, minTimeLeft, maxTimeLeft);
 
 			switch (effect.id) {
 			case 'gravity':
@@ -3259,7 +3269,7 @@ export class Battle {
 		case '-fieldend': {
 			let effect = Dex.getEffect(args[1]);
 			// let poke = this.getPokemon(kwArgs.of);
-			this.removePseudoWeather(effect.name);
+			this.removePseudoWeather(PLEDGE_FIELD_EFFECTS[effect.id] || effect.name);
 			this.log(args, kwArgs);
 			break;
 		}

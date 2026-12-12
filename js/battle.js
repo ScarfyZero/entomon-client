@@ -661,8 +661,11 @@ psychicpledge:'Psychic Shield',
 rockpledge:'Tar Pit',
 dragonpledge:'Intimidation',
 ghostpledge:'Haunting',
-darkpledge:'Murk',
 steelpledge:'Iron Wall'
+};
+
+var PLEDGE_FIELD_EFFECTS={
+darkpledge:'Murk'
 };var
 
 Side=function(){
@@ -3243,7 +3246,14 @@ continue;
 if(this.gen>6)_maxTimeLeft=8;
 }
 if(kwArgs.persistent)_minTimeLeft+=2;
-this.addPseudoWeather(_effect21.name,_minTimeLeft,_maxTimeLeft);
+var pwName=_effect21.name;
+if(_effect21.id in PLEDGE_FIELD_EFFECTS){
+
+pwName=PLEDGE_FIELD_EFFECTS[_effect21.id];
+_minTimeLeft=4;
+if(this.hasPseudoWeather(pwName))this.removePseudoWeather(pwName);
+}
+this.addPseudoWeather(pwName,_minTimeLeft,_maxTimeLeft);
 
 switch(_effect21.id){
 case'gravity':
@@ -3259,7 +3269,7 @@ break;
 case'-fieldend':{
 var _effect22=Dex.getEffect(args[1]);
 
-this.removePseudoWeather(_effect22.name);
+this.removePseudoWeather(PLEDGE_FIELD_EFFECTS[_effect22.id]||_effect22.name);
 this.log(args,kwArgs);
 break;
 }
