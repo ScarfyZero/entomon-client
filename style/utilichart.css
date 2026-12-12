@@ -280,6 +280,22 @@
 	opacity: 0.6;
 	margin-right: 1px;
 }
+/* Text type badges: same footprint as the 32px type images so the category icon
+ * (or a second type) stays on the same line in the 70px column. 34px fits TYPELESS. */
+.utilichart .typecol .typebadge {
+	width: 34px;
+	min-width: 34px;
+	padding: 0;
+	margin-right: 1px;
+	font: bold 7px/14px Arial, Helvetica, sans-serif;
+	letter-spacing: -0.35px;
+	vertical-align: top;
+	opacity: 0.8;
+}
+.utilichart .typecol .typebadge.b {
+	opacity: 1;
+	outline: #4488CC solid 1px;
+}
 .utilichart .typecol img.b {
 	opacity: 1;
 	outline: #4488CC solid 1px;
