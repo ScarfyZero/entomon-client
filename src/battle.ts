@@ -657,8 +657,8 @@ const PLEDGE_SIDE_EFFECTS: { [id: string]: string } = {
 	electricpledge: 'Spotlight',
 	icepledge: 'Frost',
 	fightingpledge: 'Discipline',
-	poisonpledge: 'Toxic Mist',
 	psychicpledge: 'Psychic Shield',
+	rockpledge: 'Tar Pit',
 	dragonpledge: 'Intimidation',
 	ghostpledge: 'Haunting',
 	darkpledge: 'Murk',
@@ -1502,6 +1502,10 @@ export class Battle {
 			} else if (isExtremeWeather) {
 				this.weatherTimeLeft = 0;
 				this.weatherMinTimeLeft = 0;
+			} else if (weather === 'toxicmist') {
+				// Entomon: Toxic Mist (Toxic Pledge combo) always lasts 4 turns
+				this.weatherTimeLeft = 4;
+				this.weatherMinTimeLeft = 4;
 			} else {
 				this.weatherTimeLeft = (this.gen <= 3 ? 5 : 8);
 				this.weatherMinTimeLeft = (this.gen <= 3 ? 0 : 5);

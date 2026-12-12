@@ -657,8 +657,8 @@ grasspledge:'Swamp',
 electricpledge:'Spotlight',
 icepledge:'Frost',
 fightingpledge:'Discipline',
-poisonpledge:'Toxic Mist',
 psychicpledge:'Psychic Shield',
+rockpledge:'Tar Pit',
 dragonpledge:'Intimidation',
 ghostpledge:'Haunting',
 darkpledge:'Murk',
@@ -1502,6 +1502,10 @@ this.weatherMinTimeLeft=this.gen<=5||isExtremeWeather?0:5;
 }else if(isExtremeWeather){
 this.weatherTimeLeft=0;
 this.weatherMinTimeLeft=0;
+}else if(weather==='toxicmist'){
+
+this.weatherTimeLeft=4;
+this.weatherMinTimeLeft=4;
 }else{
 this.weatherTimeLeft=this.gen<=3?5:8;
 this.weatherMinTimeLeft=this.gen<=3?0:5;
