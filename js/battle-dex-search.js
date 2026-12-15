@@ -424,7 +424,7 @@ var instafilterSort=[0,1,2,5,4,3,6,7,8];
 var illegal=(_this$typedSearch6=this.typedSearch)==null?void 0:_this$typedSearch6.illegalReasons;
 
 
-for(i=0;i<BattleSearchIndex.length;i++){
+for(i=0;i<BattleSearchIndex.length;i++){var _this$typedSearch7;
 if(!passType){
 var searchPass=searchPasses.shift();
 if(!searchPass)break;
@@ -505,6 +505,8 @@ if(matchEnd)matchEnd+=(BattleSearchIndexOffset[i][matchEnd-1]||'0').charCodeAt(0
 
 if(queryAlias===id&&query!==id)continue;
 
+if(typeIndex===searchTypeIndex&&(_this$typedSearch7=this.typedSearch)!=null&&_this$typedSearch7.isHidden(id))continue;
+
 if(searchType&&searchTypeIndex!==typeIndex){
 
 if(!instafilter||instafilterSort[typeIndex]<instafilterSort[instafilter[2]]){
@@ -572,18 +574,18 @@ bufs.push(this.instafilter(searchType,instafilter[0],instafilter[1]));
 this.results=Array.prototype.concat.apply(topbuf,bufs);
 return this.results;
 };_proto.
-instafilter=function instafilter(searchType,fType,fId){var _this$typedSearch7;
+instafilter=function instafilter(searchType,fType,fId){var _this$typedSearch8;
 var buf=[];
 var illegalBuf=[];
-var illegal=(_this$typedSearch7=this.typedSearch)==null?void 0:_this$typedSearch7.illegalReasons;
+var illegal=(_this$typedSearch8=this.typedSearch)==null?void 0:_this$typedSearch8.illegalReasons;
 if(searchType==='pokemon'){
 switch(fType){
 case'type':
 var type=fId.charAt(0).toUpperCase()+fId.slice(1);
 var typeName=TL.type[type]||type;
 buf.push(['header',TL(["","-type Pok\xE9mon"],typeName)]);
-for(var id in BattlePokedex){
-if(!BattlePokedex[id].types)continue;
+for(var id in BattlePokedex){var _this$typedSearch9;
+if(!BattlePokedex[id].types||(_this$typedSearch9=this.typedSearch)!=null&&_this$typedSearch9.isHidden(id))continue;
 if(this.dex.species.get(id).types.includes(type)){
 (illegal&&id in illegal?illegalBuf:buf).push(['pokemon',id]);
 }
@@ -593,8 +595,8 @@ case'ability':
 var ability=Dex.abilities.get(fId).name;
 var abilityName=TL(Dex.abilities.get(fId));
 buf.push(['header',TL([""," Pok\xE9mon"],abilityName)]);
-for(var _id in BattlePokedex){
-if(!BattlePokedex[_id].abilities)continue;
+for(var _id in BattlePokedex){var _this$typedSearch0;
+if(!BattlePokedex[_id].abilities||(_this$typedSearch0=this.typedSearch)!=null&&_this$typedSearch0.isHidden(_id))continue;
 if(Dex.hasAbility(this.dex.species.get(_id),ability)){
 (illegal&&_id in illegal?illegalBuf:buf).push(['pokemon',_id]);
 }
@@ -651,6 +653,10 @@ return left;
 
 
 BattleTypedSearch=function(){
+
+
+
+
 
 
 
@@ -830,7 +836,7 @@ this.set=speciesOrSet;
 this.species=toID(this.set.species);
 }
 
-}var _proto2=BattleTypedSearch.prototype;_proto2.
+}var _proto2=BattleTypedSearch.prototype;_proto2.isHidden=function isHidden(id){return false;};_proto2.
 getResults=function getResults(filters,sortCol,reverseSort){var _this=this,_illegalResults;
 if(sortCol==='type'){
 return[this.sortRow].concat(BattleTypeSearch.prototype.getDefaultResults.call(this,reverseSort));
@@ -853,6 +859,7 @@ this.baseIllegalResults=[];
 this.illegalReasons={};
 
 for(var id in this.getTable()){
+if(this.isHidden(id))continue;
 if(!(id in legalityFilter)){
 this.baseIllegalResults.push([this.searchType,id]);
 this.illegalReasons[id]='Illegal';
@@ -1068,6 +1075,11 @@ sortRow=['sortpokemon',''];return _this2;}_inheritsLoose(BattlePokemonSearch,_Ba
 getTable=function getTable(){
 return BattlePokedex;
 };_proto3.
+
+isHidden=function isHidden(id){var _BattlePokedex$id;
+if(!this.format.includes('entomon'))return false;
+return!((((_BattlePokedex$id=BattlePokedex[id])==null?void 0:_BattlePokedex$id.num)||0)>=20000);
+};_proto3.
 getDefaultResults=function getDefaultResults(){
 var genHeader=function(num){return TL(["Generation ",""],num);};
 var results=[];
@@ -1129,6 +1141,10 @@ table=table["gen"+dex.gen];
 table=table["gen"+dex.gen+"vgc"];
 }else if(dex.gen===9&&isHackmons&&!this.formatType){
 table=table['bh'];
+}else if(format.includes('entomon')){
+
+
+isDoublesOrBS=false;
 }else if(
 table["gen"+dex.gen+"doubles"]&&dex.gen>4&&
 this.formatType!=='letsgo'&&this.formatType!=='bdspdoubles'&&
@@ -1298,13 +1314,19 @@ return true;
 });
 }
 
+if(this.format.includes('entomon')){
+
+tierSet=tierSet.filter(function(_ref1){var type=_ref1[0],id=_ref1[1];return type!=='pokemon'||!_this3.isHidden(id);});
+tierSet=tierSet.filter(function(_ref10,i){var type=_ref10[0];return type!=='header'||tierSet[i+1]&&tierSet[i+1][0]!=='header';});
+}
+
 return tierSet;
 };_proto3.
 filter=function filter(row,filters){
 if(!filters)return true;
 if(row[0]!=='pokemon')return true;
 var species=this.dex.species.get(row[1]);for(var _i0=0;_i0<
-filters.length;_i0++){var _ref1=filters[_i0];var filterType=_ref1[0];var value=_ref1[1];
+filters.length;_i0++){var _ref11=filters[_i0];var filterType=_ref11[0];var value=_ref11[1];
 switch(filterType){
 case'type':
 if(species.types[0]!==value&&species.types[1]!==value)return false;
@@ -1327,13 +1349,13 @@ return true;
 sort=function sort(results,sortCol,reverseSort){var _this4=this;
 var sortOrder=reverseSort?-1:1;
 if(['hp','atk','def','spa','spd','spe'].includes(sortCol)){
-return results.sort(function(_ref10,_ref11){var rowType1=_ref10[0],id1=_ref10[1];var rowType2=_ref11[0],id2=_ref11[1];
+return results.sort(function(_ref12,_ref13){var rowType1=_ref12[0],id1=_ref12[1];var rowType2=_ref13[0],id2=_ref13[1];
 var stat1=_this4.dex.species.get(id1).baseStats[sortCol];
 var stat2=_this4.dex.species.get(id2).baseStats[sortCol];
 return(stat2-stat1)*sortOrder;
 });
 }else if(sortCol==='bst'){
-return results.sort(function(_ref12,_ref13){var rowType1=_ref12[0],id1=_ref12[1];var rowType2=_ref13[0],id2=_ref13[1];
+return results.sort(function(_ref14,_ref15){var rowType1=_ref14[0],id1=_ref14[1];var rowType2=_ref15[0],id2=_ref15[1];
 var base1=_this4.dex.species.get(id1).baseStats;
 var base2=_this4.dex.species.get(id2).baseStats;
 var bst1=base1.hp+base1.atk+base1.def+base1.spa+base1.spd+base1.spe;
@@ -1345,7 +1367,7 @@ bst2-=base2.spd;
 return(bst2-bst1)*sortOrder;
 });
 }else if(sortCol==='name'){
-return results.sort(function(_ref14,_ref15){var rowType1=_ref14[0],id1=_ref14[1];var rowType2=_ref15[0],id2=_ref15[1];
+return results.sort(function(_ref16,_ref17){var rowType1=_ref16[0],id1=_ref16[1];var rowType2=_ref17[0],id2=_ref17[1];
 var name1=id1;
 var name2=id2;
 return(name1<name2?-1:name1>name2?1:0)*sortOrder;
@@ -1429,7 +1451,7 @@ filter=function filter(row,filters){
 if(!filters)return true;
 if(row[0]!=='ability')return true;
 var ability=this.dex.abilities.get(row[1]);for(var _i12=0;_i12<
-filters.length;_i12++){var _ref16=filters[_i12];var filterType=_ref16[0];var value=_ref16[1];
+filters.length;_i12++){var _ref18=filters[_i12];var filterType=_ref18[0];var value=_ref18[1];
 switch(filterType){
 case'pokemon':
 if(!Dex.hasAbility(this.dex.species.get(value),ability.name))return false;
@@ -1993,7 +2015,7 @@ filter=function filter(row,filters){
 if(!filters)return true;
 if(row[0]!=='move')return true;
 var move=this.dex.moves.get(row[1]);for(var _i24=0;_i24<
-filters.length;_i24++){var _ref17=filters[_i24];var filterType=_ref17[0];var value=_ref17[1];
+filters.length;_i24++){var _ref19=filters[_i24];var filterType=_ref19[0];var value=_ref19[1];
 switch(filterType){
 case'type':
 if(move.type!==value)return false;
@@ -2020,7 +2042,7 @@ beatup:24,punishment:1020,psywave:1250,nightshade:1200,seismictoss:1200,
 dragonrage:1140,sonicboom:1120,superfang:1350,endeavor:1399,sheercold:1501,
 fissure:1500,horndrill:1500,guillotine:1500
 };
-return results.sort(function(_ref18,_ref19){var rowType1=_ref18[0],id1=_ref18[1];var rowType2=_ref19[0],id2=_ref19[1];
+return results.sort(function(_ref20,_ref21){var rowType1=_ref20[0],id1=_ref20[1];var rowType2=_ref21[0],id2=_ref21[1];
 var move1=_this6.dex.moves.get(id1);
 var move2=_this6.dex.moves.get(id2);
 var pow1=move1.basePower||powerTable[id1]||(move1.category==='Status'?-1:1400);
@@ -2028,7 +2050,7 @@ var pow2=move2.basePower||powerTable[id2]||(move2.category==='Status'?-1:1400);
 return(pow2-pow1)*sortOrder;
 });
 case'accuracy':
-return results.sort(function(_ref20,_ref21){var rowType1=_ref20[0],id1=_ref20[1];var rowType2=_ref21[0],id2=_ref21[1];
+return results.sort(function(_ref22,_ref23){var rowType1=_ref22[0],id1=_ref22[1];var rowType2=_ref23[0],id2=_ref23[1];
 var accuracy1=_this6.dex.moves.get(id1).accuracy||0;
 var accuracy2=_this6.dex.moves.get(id2).accuracy||0;
 if(accuracy1===true)accuracy1=101;
@@ -2036,13 +2058,13 @@ if(accuracy2===true)accuracy2=101;
 return(accuracy2-accuracy1)*sortOrder;
 });
 case'pp':
-return results.sort(function(_ref22,_ref23){var rowType1=_ref22[0],id1=_ref22[1];var rowType2=_ref23[0],id2=_ref23[1];
+return results.sort(function(_ref24,_ref25){var rowType1=_ref24[0],id1=_ref24[1];var rowType2=_ref25[0],id2=_ref25[1];
 var pp1=_this6.dex.moves.get(id1).pp||0;
 var pp2=_this6.dex.moves.get(id2).pp||0;
 return(pp2-pp1)*sortOrder;
 });
 case'name':
-return results.sort(function(_ref24,_ref25){var rowType1=_ref24[0],id1=_ref24[1];var rowType2=_ref25[0],id2=_ref25[1];
+return results.sort(function(_ref26,_ref27){var rowType1=_ref26[0],id1=_ref26[1];var rowType2=_ref27[0],id2=_ref27[1];
 var name1=id1;
 var name2=id2;
 return(name1<name2?-1:name1>name2?1:0)*sortOrder;

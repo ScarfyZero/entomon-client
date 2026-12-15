@@ -504,6 +504,8 @@ export class DexSearch {
 
 			// some aliases are substrings
 			if (queryAlias === id && query !== id) continue;
+			// Entomon formats: real Pokemon are hidden, not just illegal (BattlePokemonSearch.isHidden)
+			if (typeIndex === searchTypeIndex && this.typedSearch?.isHidden(id)) continue;
 
 			if (searchType && searchTypeIndex !== typeIndex) {
 				// This is a filter, set it as an instafilter candidate
@@ -583,7 +585,7 @@ export class DexSearch {
 				const typeName = TL.type[type] || type;
 				buf.push(['header', TL`${typeName}-type Pokémon`]);
 				for (let id in BattlePokedex) {
-					if (!BattlePokedex[id].types) continue;
+					if (!BattlePokedex[id].types || this.typedSearch?.isHidden(id as ID)) continue;
 					if (this.dex.species.get(id).types.includes(type)) {
 						(illegal && id in illegal ? illegalBuf : buf).push(['pokemon', id as ID]);
 					}
@@ -594,7 +596,7 @@ export class DexSearch {
 				const abilityName = TL(Dex.abilities.get(fId));
 				buf.push(['header', TL`${abilityName} Pokémon`]);
 				for (let id in BattlePokedex) {
-					if (!BattlePokedex[id].abilities) continue;
+					if (!BattlePokedex[id].abilities || this.typedSearch?.isHidden(id as ID)) continue;
 					if (Dex.hasAbility(this.dex.species.get(id), ability)) {
 						(illegal && id in illegal ? illegalBuf : buf).push(['pokemon', id as ID]);
 					}
@@ -692,6 +694,10 @@ abstract class BattleTypedSearch<T extends SearchType> {
 	baseIllegalResults: SearchRow[] | null = null;
 	illegalReasons: { [id: string]: string } | null = null;
 	results: SearchRow[] | null = null;
+	/** Results that never show in this format, not even as illegal ones (Entomon formats hide real Pokemon) */
+	isHidden(id: ID): boolean {
+		return false;
+	}
 
 	protected readonly sortRow: SearchRow | null = null;
 
@@ -853,6 +859,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			this.illegalReasons = {};
 
 			for (const id in this.getTable()) {
+				if (this.isHidden(id as ID)) continue;
 				if (!(id in legalityFilter)) {
 					this.baseIllegalResults.push([this.searchType, id as ID]);
 					this.illegalReasons[id] = 'Illegal';
@@ -1068,6 +1075,11 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 	getTable() {
 		return BattlePokedex;
 	}
+	/** Entomon formats (Entomon Singles, Doubles, Sandbox) only allow Entomon (dex 20000+): real Pokemon are hidden */
+	override isHidden(id: ID) {
+		if (!this.format.includes('entomon')) return false;
+		return !((BattlePokedex[id]?.num || 0) >= 20000);
+	}
 	getDefaultResults(): SearchRow[] {
 		const genHeader = (num: string) => TL`Generation ${num}`;
 		let results: SearchRow[] = [];
@@ -1129,6 +1141,10 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 			table = table[`gen${dex.gen}vgc`];
 		} else if (dex.gen === 9 && isHackmons && !this.formatType) {
 			table = table['bh'];
+		} else if (format.includes('entomon')) {
+			// Entomon formats, Doubles and Sandbox included: the Gen 9 table, the one that lists every Entomon (they have
+			// no doubles tier, so the doubles table leaves them out), sliced like a singles list
+			isDoublesOrBS = false;
 		} else if (
 			table[`gen${dex.gen}doubles`] && dex.gen > 4 &&
 			this.formatType !== 'letsgo' && this.formatType !== 'bdspdoubles' &&
@@ -1296,6 +1312,12 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 				if (type === 'pokemon') return !id.endsWith('gmax');
 				return true;
 			});
+		}
+
+		if (this.format.includes('entomon')) {
+			// Entomon only: drop real Pokemon, then the headers left with nothing under them
+			tierSet = tierSet.filter(([type, id]) => type !== 'pokemon' || !this.isHidden(id as ID));
+			tierSet = tierSet.filter(([type], i) => type !== 'header' || (tierSet[i + 1] && tierSet[i + 1][0] !== 'header'));
 		}
 
 		return tierSet;
