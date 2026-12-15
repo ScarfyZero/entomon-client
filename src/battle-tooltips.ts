@@ -152,6 +152,16 @@ export class ModifiableValue {
 	}
 }
 
+/** Entomon Sky Arena: moves that reach the other level (keep in step with REACHING_MOVES in the server's skyarena.ts) */
+const ENTOMON_REACHING_MOVES = [
+	'gust', 'twister', 'thunder', 'hurricane', 'smackdown', 'thousandarrows', 'skyuppercut',
+	'solarbeam', 'solarblade', 'weatherball', 'meteorbeam', 'dracometeor', 'blizzard', 'rockslide', 'iciclecrash',
+	'gravapple', 'bleakwindstorm', 'wildboltstorm', 'sandsearstorm', 'springtidestorm',
+	'fly', 'bounce', 'skyattack', 'dragonascent', 'skydrop', 'jumpstrike',
+	'whirlwind', 'defog',
+	'futuresight', 'doomdesire', 'counter', 'mirrorcoat',
+];
+
 /**
  * Entomon terrains (the server's data/mods/entomon/battlefield.ts), by field name: the power multiplier
  * of each type's moves used by grounded Pokemon. The first type is also Terrain Pulse's type there.
@@ -2021,6 +2031,13 @@ export class BattleTooltips {
 			'adjacentAlly', 'adjacentAllyOrSelf', 'self', 'allySide', 'foeSide', 'all',
 		] satisfies Dex.MoveTarget[] as Dex.MoveTarget[]).includes(move.target)) {
 			return 1;
+		}
+		// Entomon Sky Arena: a foe on the other level can't be reached (shown as no effect), unless the move
+		// reaches or High Plateau merges the levels (the server's data/mods/entomon/skyarena.ts)
+		if (this.battle.hasPseudoWeather('Sky Arena') && !this.battle.hasPseudoWeather('High Plateau') &&
+			source.side !== target.side && !ENTOMON_REACHING_MOVES.includes(move.id)) {
+			const onSkyLevel = (p: Pokemon) => !!p.volatiles['skyhigh'] && !p.isGrounded();
+			if (onSkyLevel(source) !== onSkyLevel(target)) return 0;
 		}
 		const hardcoreMode = this.battle.hardcoreMode;
 		const inverse = this.battle.rules['Inverse Mod'];

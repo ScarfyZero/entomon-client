@@ -153,6 +153,16 @@ return valueString+this.comment.join('');
 
 
 
+var ENTOMON_REACHING_MOVES=[
+'gust','twister','thunder','hurricane','smackdown','thousandarrows','skyuppercut',
+'solarbeam','solarblade','weatherball','meteorbeam','dracometeor','blizzard','rockslide','iciclecrash',
+'gravapple','bleakwindstorm','wildboltstorm','sandsearstorm','springtidestorm',
+'fly','bounce','skyattack','dragonascent','skydrop','jumpstrike',
+'whirlwind','defog',
+'futuresight','doomdesire','counter','mirrorcoat'];
+
+
+
 
 
 
@@ -2021,6 +2031,13 @@ if([
 'adjacentAlly','adjacentAllyOrSelf','self','allySide','foeSide','all'].
 includes(move.target)){
 return 1;
+}
+
+
+if(this.battle.hasPseudoWeather('Sky Arena')&&!this.battle.hasPseudoWeather('High Plateau')&&
+source.side!==target.side&&!ENTOMON_REACHING_MOVES.includes(move.id)){
+var onSkyLevel=function(p){return!!p.volatiles['skyhigh']&&!p.isGrounded();};
+if(onSkyLevel(source)!==onSkyLevel(target))return 0;
 }
 var hardcoreMode=this.battle.hardcoreMode;
 var inverse=this.battle.rules['Inverse Mod'];

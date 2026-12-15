@@ -3250,6 +3250,11 @@ if(this.gen>6)_maxTimeLeft=8;
 }
 if(kwArgs.persistent)_minTimeLeft+=2;
 var pwName=_effect21.name;
+if(_effect21.id==='skyarena'){
+
+_minTimeLeft=0;
+_maxTimeLeft=0;
+}
 if(_fromeffect5.id==='darkpledge'){
 
 _minTimeLeft=4;

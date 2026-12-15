@@ -33,7 +33,7 @@
 
 
 
-var ENTOMON_LEGAL_PAST_MOVES=['skydrop'];var
+var ENTOMON_LEGAL_PAST_MOVES=['skydrop','thousandarrows','skyuppercut'];var
 
 DexSearch=function(){
 

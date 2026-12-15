@@ -1039,8 +1039,11 @@ export class BattleScene implements BattleSceneStub {
 		}
 		let terrain = '' as ID;
 		for (const pseudoWeatherData of this.battle.pseudoWeather) {
+			// Entomon Sky Arena: shown only when no terrain or domain is
+			if (toID(pseudoWeatherData[0]) === 'skyarena') continue;
 			terrain = toID(pseudoWeatherData[0]);
 		}
+		if (!terrain && this.battle.hasPseudoWeather('Sky Arena')) terrain = 'skyarena' as ID;
 		if (weather === 'desolateland' || weather === 'primordialsea' || weather === 'deltastream') {
 			isIntense = true;
 		}
@@ -1864,6 +1867,7 @@ export class PokemonSprite extends Sprite {
 		bide: ['Bide', 'good'],
 		magnetrise: ['Magnet Rise', 'good'],
 		airborne: ['Airborne', 'good'], // Entomon airborne rework
+		skyhigh: ['Sky High', 'good'], // Entomon Sky Arena: up high, in the sky
 		smackdown: ['Smack Down', 'bad'],
 		focusenergy: ['Critical Hit Boost', 'good'],
 		dragoncheer: ['Critical Hit Boost', 'good'],

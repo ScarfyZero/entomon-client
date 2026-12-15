@@ -3250,6 +3250,11 @@ export class Battle {
 			}
 			if (kwArgs.persistent) minTimeLeft += 2;
 			const pwName = effect.name;
+			if (effect.id === 'skyarena') {
+				// Entomon Sky Arena: no set duration (it ends when no Entomon is up high)
+				minTimeLeft = 0;
+				maxTimeLeft = 0;
+			}
 			if (fromeffect.id === 'darkpledge') {
 				// Entomon: the Abyssal Pledge combo's Murky Valley lasts 4 turns (a silent restart renews the counter)
 				minTimeLeft = 4;

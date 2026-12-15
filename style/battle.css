@@ -493,6 +493,11 @@ License: GPLv2
 	color: #1E4411;
 }
 /* High Plateau (Terra terrain) */
+/* Sky Arena (Entomon): open sky, shown when no terrain or domain is up */
+.skyarenaweather {
+	background: linear-gradient(180deg, #4A90D9 0%, #8CC4F0 60%, #DDEFFF 100%) no-repeat scroll left top;
+	color: #0E3A66;
+}
 .highplateauweather {
 	background: linear-gradient(#B07A3A, #8A5A2A) no-repeat scroll left top,
 		#DDCCAA url(../fx/weather-grassyterrain.png) no-repeat scroll left top;
