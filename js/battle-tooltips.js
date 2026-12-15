@@ -149,8 +149,23 @@ if(this.maxValue){
 valueString+=" to "+this.round(this.maxValue)+(this.isAccuracy?'%':'');
 }
 return valueString+this.comment.join('');
-};return ModifiableValue;}();var
+};return ModifiableValue;}();
 
+
+
+
+
+
+var ENTOMON_TERRAIN_POWER={
+'Flood':{Water:1.3},
+'Tall Grass':{Grass:1.3},
+'High Plateau':{Ground:1.3},
+'Ferro Cage':{Steel:1.5},
+'Murky Valley':{Dark:1.3},
+'Dazzling Dome':{Electric:1.3},
+'Marshlands':{Water:1.2,Grass:1.2,Rock:0.5},
+'Magnetic Storm':{Steel:1.2,Electric:1.2}
+};var
 
 BattleTooltips=function(){
 
@@ -1808,7 +1823,10 @@ break;
 }
 }
 if(move.id==='terrainpulse'&&pokemon.isGrounded(serverPokemon)){
-if(this.battle.hasPseudoWeather('Electric Terrain')){
+var entomonTerrain=this.battle.pseudoWeather.find(function(pw){return pw[0]in ENTOMON_TERRAIN_POWER;});
+if(entomonTerrain){
+moveType=Object.keys(ENTOMON_TERRAIN_POWER[entomonTerrain[0]])[0];
+}else if(this.battle.hasPseudoWeather('Electric Terrain')){
 moveType='Electric';
 }else if(this.battle.hasPseudoWeather('Grassy Terrain')){
 moveType='Grass';
@@ -2030,10 +2048,12 @@ var otherFactor=BattleTooltips.getTypeAbilityWeakness(attackType,toID(targetAbil
 
 if(category==='Status'&&dex.gen<=3)otherFactor=1;
 
+
+var highPlateauGround=attackType==='Ground'&&category!=='Status'&&this.battle.hasPseudoWeather('High Plateau');
 var factor=1;
 if(!otherFactor&&(targetAbility==="Levitate"||targetAbility==="Eelevate")){
 otherFactor=1;
-if(!target.isGrounded()&&move.id!=='thousandarrows'&&!hardcoreMode){
+if(!target.isGrounded()&&move.id!=='thousandarrows'&&!hardcoreMode&&!highPlateauGround){
 factor=0;
 }
 }for(var _i42=0;_i42<
@@ -2083,7 +2103,7 @@ if(move.id==='sheercold'&&targetType==='Ice')otherFactor=0;
 }
 
 
-if(category!=='Status'&&attackType==='Ground'&&factor&&!target.isGrounded())otherFactor=0;
+if(category!=='Status'&&attackType==='Ground'&&factor&&!target.isGrounded()&&!highPlateauGround)otherFactor=0;
 if(this.battle.hasPseudoWeather('Misty Terrain')&&target.isGrounded()&&inflictsStatus){
 return 0;
 }
@@ -2490,7 +2510,8 @@ if(
 this.battle.hasPseudoWeather('Electric Terrain')||
 this.battle.hasPseudoWeather('Grassy Terrain')||
 this.battle.hasPseudoWeather('Misty Terrain')||
-this.battle.hasPseudoWeather('Psychic Terrain'))
+this.battle.hasPseudoWeather('Psychic Terrain')||
+this.battle.pseudoWeather.some(function(pw){return pw[0]in ENTOMON_TERRAIN_POWER;}))
 {
 value.modify(2,'Terrain Pulse boost');
 }
@@ -2685,8 +2706,13 @@ value.modify(0.75,auraBoosted+' + Aura Break');
 value.modify(1.33,auraBoosted);
 }
 }
-}
+}for(var _i60=0,_this$battle$pseudoWe2=
 
+
+this.battle.pseudoWeather;_i60<_this$battle$pseudoWe2.length;_i60++){var _ENTOMON_TERRAIN_POWE;var _ref7=_this$battle$pseudoWe2[_i60];var terrainName=_ref7[0];
+var modifier=(_ENTOMON_TERRAIN_POWE=ENTOMON_TERRAIN_POWER[terrainName])==null?void 0:_ENTOMON_TERRAIN_POWE[moveType];
+if(modifier&&pokemon.isGrounded(serverPokemon))value.modify(modifier,terrainName+" boost");
+}
 
 if(this.battle.hasPseudoWeather('Electric Terrain')&&moveType==='Electric'||
 this.battle.hasPseudoWeather('Grassy Terrain')&&moveType==='Grass'||
@@ -2766,8 +2792,8 @@ if(move.id==='alting'&&pokemon.shiny){
 value.set(69,'Shiny');
 }
 if(move.id==='darkmooncackle'){
-var _boostCount2=0;for(var _i60=0,_Object$values6=
-Object.values(pokemon.boosts);_i60<_Object$values6.length;_i60++){var _boost2=_Object$values6[_i60];
+var _boostCount2=0;for(var _i62=0,_Object$values6=
+Object.values(pokemon.boosts);_i62<_Object$values6.length;_i62++){var _boost2=_Object$values6[_i62];
 if(_boost2>0)_boostCount2+=_boost2;
 }
 value.set(30+20*_boostCount2);
@@ -2807,18 +2833,18 @@ value.modify(1.2);
 if((target==null?void 0:target.gender)==="M"&&pokemon.getSpeciesForme().includes("Hearthflame")){
 value.abilityModify(1.3,'See No Evil, Hear No Evil, Speak No Evil');
 }
-for(var _i61=1;_i61<=5&&_i61<=pokemon.side.faintCounter;_i61++){
-if(pokemon.volatiles["fallen"+_i61]){
-value.abilityModify([1,1.15,1.3,1.45,1.6,1.75][_i61],"Hardcore Hustle");
+for(var _i63=1;_i63<=5&&_i63<=pokemon.side.faintCounter;_i63++){
+if(pokemon.volatiles["fallen"+_i63]){
+value.abilityModify([1,1.15,1.3,1.45,1.6,1.75][_i63],"Hardcore Hustle");
 }
 }
 var timeDilationBPMod=1+0.1*Math.floor(this.battle.turn/10);
 if(timeDilationBPMod>2)timeDilationBPMod=2;
 value.abilityModify(timeDilationBPMod,"Time Dilation");
 
-for(var _i62=1;_i62<=5&&_i62<=pokemon.side.faintCounter;_i62++){
-if(pokemon.volatiles["fallen"+_i62]){
-value.abilityModify(1+0.05*_i62,"The Eminence in the Shadow");
+for(var _i64=1;_i64<=5&&_i64<=pokemon.side.faintCounter;_i64++){
+if(pokemon.volatiles["fallen"+_i64]){
+value.abilityModify(1+0.05*_i64,"The Eminence in the Shadow");
 }
 }
 }
@@ -2953,8 +2979,8 @@ return this.battle.dex.species.get(pokemon.speciesForme).types;
 return pokemon.getTypeList(undefined,preterastallized);
 };_proto2.
 pokemonHasType=function pokemonHasType(pokemon,type,types){
-if(!types)types=this.getPokemonTypes(pokemon);for(var _i64=0,_types2=
-types;_i64<_types2.length;_i64++){var curType=_types2[_i64];
+if(!types)types=this.getPokemonTypes(pokemon);for(var _i66=0,_types2=
+types;_i66<_types2.length;_i66++){var curType=_types2[_i66];
 if(curType===type)return true;
 }
 return false;
@@ -2985,8 +3011,8 @@ if(species.exists&&species.abilities){
 abilityData.possibilities=Object.values(species.abilities);
 if(this.battle.rules['Frantic Fusions Mod']){
 var fusionSpecies=this.battle.dex.species.get(clientPokemon.name);
-if(fusionSpecies.exists&&fusionSpecies.name!==species.name){for(var _i66=0,_Object$values8=
-Object.values(fusionSpecies.abilities);_i66<_Object$values8.length;_i66++){var newAbility=_Object$values8[_i66];
+if(fusionSpecies.exists&&fusionSpecies.name!==species.name){for(var _i68=0,_Object$values8=
+Object.values(fusionSpecies.abilities);_i68<_Object$values8.length;_i68++){var newAbility=_Object$values8[_i68];
 if(abilityData.possibilities.includes(newAbility))continue;
 abilityData.possibilities.push(newAbility);
 }
@@ -3029,8 +3055,8 @@ var tier=this.battle.tier;
 if(!text&&abilityData.possibilities.length&&!hidePossible&&
 !(tier.includes('Almost Any Ability')||tier.includes('Hackmons')||
 tier.includes('Inheritance')||tier.includes('Metronome'))){
-var parenthetical='';for(var _i68=0,_abilityData$possibil2=
-abilityData.possibilities.map(function(ability){return TL(_this4.battle.dex.abilities.get(ability));});_i68<_abilityData$possibil2.length;_i68++){var next=_abilityData$possibil2[_i68];
+var parenthetical='';for(var _i70=0,_abilityData$possibil2=
+abilityData.possibilities.map(function(ability){return TL(_this4.battle.dex.abilities.get(ability));});_i70<_abilityData$possibil2.length;_i70++){var next=_abilityData$possibil2[_i70];
 parenthetical=parenthetical?parenthetical+TL([", ",""],next):next;
 }
 text='<small>'+TL.label(TL(["Ability"]))+'</small>'+TL(["?"])+TL([" (",")"],parenthetical);
@@ -3713,8 +3739,8 @@ return ev;
 };
 
 var origSpread=Object.assign({evs:set.evs},origNature);
-var origLeftoverEVs=useStatPoints?66:508;for(var _i70=0,_Dex$statNames2=
-Dex.statNames;_i70<_Dex$statNames2.length;_i70++){var _origSpread$evs;var stat=_Dex$statNames2[_i70];
+var origLeftoverEVs=useStatPoints?66:508;for(var _i72=0,_Dex$statNames2=
+Dex.statNames;_i72<_Dex$statNames2.length;_i72++){var _origSpread$evs;var stat=_Dex$statNames2[_i72];
 origLeftoverEVs-=((_origSpread$evs=origSpread.evs)==null?void 0:_origSpread$evs[stat])||0;
 }
 
@@ -3735,8 +3761,8 @@ var bestMinusMinEVs=origSpread.evs[bestMinus];
 var savedEVs=0;
 
 
-if(!minusTooLow){for(var _i72=0,_Dex$statNamesExceptH12=
-Dex.statNamesExceptHP;_i72<_Dex$statNamesExceptH12.length;_i72++){var _stat=_Dex$statNamesExceptH12[_i72];
+if(!minusTooLow){for(var _i74=0,_Dex$statNamesExceptH12=
+Dex.statNamesExceptHP;_i74<_Dex$statNamesExceptH12.length;_i74++){var _stat=_Dex$statNamesExceptH12[_i74];
 if(origStats[_stat]<origStats[bestMinus]){
 var minEVs=getMinEVs(_stat,{minus:_stat},useStatPoints);
 if(minEVs>(useStatPoints?32:252))continue;
@@ -3750,8 +3776,8 @@ bestMinusMinEVs=minEVs;
 }
 }
 }
-if(!plusTooHigh){for(var _i74=0,_Dex$statNamesExceptH14=
-Dex.statNamesExceptHP;_i74<_Dex$statNamesExceptH14.length;_i74++){var _stat2=_Dex$statNamesExceptH14[_i74];
+if(!plusTooHigh){for(var _i76=0,_Dex$statNamesExceptH14=
+Dex.statNamesExceptHP;_i76<_Dex$statNamesExceptH14.length;_i76++){var _stat2=_Dex$statNamesExceptH14[_i76];
 
 if(_stat2!==origNature.plus&&origSpread.evs[_stat2]&&_stat2!==bestMinus){
 var _minEVs=getMinEVs(_stat2,{plus:_stat2},useStatPoints);
@@ -3792,8 +3818,8 @@ newSpread.evs[origNature.plus]=getMinEVs(origNature.plus,newSpread,useStatPoints
 }
 if(origNature.minus&&origNature.minus!==bestPlus&&origNature.minus!==bestMinus){
 newSpread.evs[origNature.minus]=getMinEVs(origNature.minus,newSpread,useStatPoints);
-}for(var _i76=0,_Dex$statNames4=
-Dex.statNames;_i76<_Dex$statNames4.length;_i76++){var _stat3=_Dex$statNames4[_i76];
+}for(var _i78=0,_Dex$statNames4=
+Dex.statNames;_i78<_Dex$statNames4.length;_i78++){var _stat3=_Dex$statNames4[_i78];
 if(!newSpread.evs[_stat3])delete newSpread.evs[_stat3];
 }
 return Object.assign({},newSpread,{savedEVs:savedEVs});
@@ -3809,8 +3835,8 @@ newSpread.evs[origNature.plus]=getMinEVs(origNature.plus,newSpread,useStatPoints
 newSpread.evs[origNature.minus]=getMinEVs(origNature.minus,newSpread,useStatPoints);
 savedEVs+=(origSpread.evs[origNature.plus]||0)-newSpread.evs[origNature.plus];
 savedEVs+=(origSpread.evs[origNature.minus]||0)-newSpread.evs[origNature.minus];
-if(savedEVs<0)return null;for(var _i78=0,_Dex$statNames6=
-Dex.statNames;_i78<_Dex$statNames6.length;_i78++){var _stat4=_Dex$statNames6[_i78];
+if(savedEVs<0)return null;for(var _i80=0,_Dex$statNames6=
+Dex.statNames;_i80<_Dex$statNames6.length;_i80++){var _stat4=_Dex$statNames6[_i80];
 if(!newSpread.evs[_stat4])delete newSpread.evs[_stat4];
 }
 return Object.assign({},newSpread,{savedEVs:savedEVs});

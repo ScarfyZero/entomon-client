@@ -665,12 +665,8 @@ steelpledge:'Iron Wall'
 };
 
 var ENTOMON_TERRAINS=[
-'flood','tallgrass','highplateau','ferrocage','murkyvalley','dazzlingdome','marshlands','magneticstorm'];
+'flood','tallgrass','highplateau','ferrocage','murkyvalley','dazzlingdome','marshlands','magneticstorm'];var
 
-
-var PLEDGE_FIELD_EFFECTS={
-darkpledge:'Murk'
-};var
 
 Side=function(){
 
@@ -3252,11 +3248,10 @@ if(this.gen>6)_maxTimeLeft=8;
 }
 if(kwArgs.persistent)_minTimeLeft+=2;
 var pwName=_effect21.name;
-if(_effect21.id in PLEDGE_FIELD_EFFECTS){
+if(_fromeffect5.id==='darkpledge'){
 
-pwName=PLEDGE_FIELD_EFFECTS[_effect21.id];
 _minTimeLeft=4;
-if(this.hasPseudoWeather(pwName))this.removePseudoWeather(pwName);
+_maxTimeLeft=0;
 }
 if(_effect21.id==='trickroom'&&_fromeffect5.id==='fairypledge'){
 
@@ -3279,7 +3274,7 @@ break;
 case'-fieldend':{
 var _effect22=Dex.getEffect(args[1]);
 
-this.removePseudoWeather(PLEDGE_FIELD_EFFECTS[_effect22.id]||_effect22.name);
+this.removePseudoWeather(_effect22.name);
 this.log(args,kwArgs);
 break;
 }

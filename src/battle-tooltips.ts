@@ -152,6 +152,21 @@ export class ModifiableValue {
 	}
 }
 
+/**
+ * Entomon terrains (the server's data/mods/entomon/battlefield.ts), by field name: the power multiplier
+ * of each type's moves used by grounded Pokemon. The first type is also Terrain Pulse's type there.
+ */
+const ENTOMON_TERRAIN_POWER: { [terrain: string]: { [type: string]: number } } = {
+	'Flood': { Water: 1.3 },
+	'Tall Grass': { Grass: 1.3 },
+	'High Plateau': { Ground: 1.3 },
+	'Ferro Cage': { Steel: 1.5 },
+	'Murky Valley': { Dark: 1.3 },
+	'Dazzling Dome': { Electric: 1.3 },
+	'Marshlands': { Water: 1.2, Grass: 1.2, Rock: 0.5 },
+	'Magnetic Storm': { Steel: 1.2, Electric: 1.2 },
+};
+
 export class BattleTooltips {
 	battle: Battle;
 
@@ -1808,7 +1823,10 @@ export class BattleTooltips {
 			}
 		}
 		if (move.id === 'terrainpulse' && pokemon.isGrounded(serverPokemon)) {
-			if (this.battle.hasPseudoWeather('Electric Terrain')) {
+			const entomonTerrain = this.battle.pseudoWeather.find(pw => pw[0] in ENTOMON_TERRAIN_POWER);
+			if (entomonTerrain) {
+				moveType = Object.keys(ENTOMON_TERRAIN_POWER[entomonTerrain[0]])[0] as Dex.TypeName;
+			} else if (this.battle.hasPseudoWeather('Electric Terrain')) {
 				moveType = 'Electric';
 			} else if (this.battle.hasPseudoWeather('Grassy Terrain')) {
 				moveType = 'Grass';
@@ -2030,10 +2048,12 @@ export class BattleTooltips {
 		// Gen 3 type-immunity abilities don't affect status moves
 		if (category === 'Status' && dex.gen <= 3) otherFactor = 1;
 
+		// Entomon High Plateau: Terra (Ground) attacks hit airborne Pokemon, Levitate and Air Balloon too
+		const highPlateauGround = attackType === 'Ground' && category !== 'Status' && this.battle.hasPseudoWeather('High Plateau');
 		let factor = 1;
 		if (!otherFactor && (targetAbility === "Levitate" || targetAbility === "Eelevate")) {
 			otherFactor = 1;
-			if (!target.isGrounded() && move.id !== 'thousandarrows' && !hardcoreMode) {
+			if (!target.isGrounded() && move.id !== 'thousandarrows' && !hardcoreMode && !highPlateauGround) {
 				factor = 0; // Levitate acts as a type-based immunity (doesn't affect most status moves)
 			}
 		}
@@ -2083,7 +2103,7 @@ export class BattleTooltips {
 		}
 
 		// Air Balloon etc. Levitate is already handled but there are a few that aren't
-		if (category !== 'Status' && attackType === 'Ground' && factor && !target.isGrounded()) otherFactor = 0;
+		if (category !== 'Status' && attackType === 'Ground' && factor && !target.isGrounded() && !highPlateauGround) otherFactor = 0;
 		if (this.battle.hasPseudoWeather('Misty Terrain') && target.isGrounded() && inflictsStatus) {
 			return 0;
 		}
@@ -2490,7 +2510,8 @@ export class BattleTooltips {
 				this.battle.hasPseudoWeather('Electric Terrain') ||
 				this.battle.hasPseudoWeather('Grassy Terrain') ||
 				this.battle.hasPseudoWeather('Misty Terrain') ||
-				this.battle.hasPseudoWeather('Psychic Terrain')
+				this.battle.hasPseudoWeather('Psychic Terrain') ||
+				this.battle.pseudoWeather.some(pw => pw[0] in ENTOMON_TERRAIN_POWER)
 			) {
 				value.modify(2, 'Terrain Pulse boost');
 			}
@@ -2687,6 +2708,11 @@ export class BattleTooltips {
 			}
 		}
 
+		// Entomon terrains (the server's data/mods/entomon/battlefield.ts): grounded users' moves of their types
+		for (const [terrainName] of this.battle.pseudoWeather) {
+			const modifier = ENTOMON_TERRAIN_POWER[terrainName]?.[moveType];
+			if (modifier && pokemon.isGrounded(serverPokemon)) value.modify(modifier, `${terrainName} boost`);
+		}
 		// Terrain
 		if ((this.battle.hasPseudoWeather('Electric Terrain') && moveType === 'Electric') ||
 			(this.battle.hasPseudoWeather('Grassy Terrain') && moveType === 'Grass') ||

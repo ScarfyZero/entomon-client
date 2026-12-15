@@ -667,10 +667,6 @@ const PLEDGE_SIDE_EFFECTS: { [id: string]: string } = {
 const ENTOMON_TERRAINS = [
 	'flood', 'tallgrass', 'highplateau', 'ferrocage', 'murkyvalley', 'dazzlingdome', 'marshlands', 'magneticstorm',
 ];
-/** Entomon Pledge combo effects on the whole field (pseudo-weathers), by move id: their display names */
-const PLEDGE_FIELD_EFFECTS: { [id: string]: string } = {
-	darkpledge: 'Murk',
-};
 
 export class Side {
 	battle: Battle;
@@ -3251,12 +3247,11 @@ export class Battle {
 				if (this.gen > 6) maxTimeLeft = 8;
 			}
 			if (kwArgs.persistent) minTimeLeft += 2;
-			let pwName = effect.name;
-			if (effect.id in PLEDGE_FIELD_EFFECTS) {
-				// Entomon Pledge field effects (Murk): 4 turns; a silent restart renews the counter
-				pwName = PLEDGE_FIELD_EFFECTS[effect.id];
+			const pwName = effect.name;
+			if (fromeffect.id === 'darkpledge') {
+				// Entomon: the Abyssal Pledge combo's Murky Valley lasts 4 turns (a silent restart renews the counter)
 				minTimeLeft = 4;
-				if (this.hasPseudoWeather(pwName)) this.removePseudoWeather(pwName);
+				maxTimeLeft = 0;
 			}
 			if (effect.id === 'trickroom' && fromeffect.id === 'fairypledge') {
 				// Entomon Warp (Mystic Pledge combo): a silent follow-up line, Trick Room lasts 2 turns
@@ -3279,7 +3274,7 @@ export class Battle {
 		case '-fieldend': {
 			let effect = Dex.getEffect(args[1]);
 			// let poke = this.getPokemon(kwArgs.of);
-			this.removePseudoWeather(PLEDGE_FIELD_EFFECTS[effect.id] || effect.name);
+			this.removePseudoWeather(effect.name);
 			this.log(args, kwArgs);
 			break;
 		}
