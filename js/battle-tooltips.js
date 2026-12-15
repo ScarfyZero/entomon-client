@@ -1817,7 +1817,13 @@ moveType='Ice';
 break;
 case'toxicmist':
 
+
+if(value.tryItem('Utility Umbrella'))break;
 moveType='Poison';
+break;
+case'midnight':
+if(value.tryItem('Utility Umbrella'))break;
+moveType='Psychic';
 break;
 }
 }
@@ -2307,6 +2313,22 @@ value.itemModify(1.1,"Wide Lens");
 }
 
 
+if(move.type!=='Psychic'&&value.tryWeather('Midnight')){
+
+accuracyModifiers.push(3686);
+value.weatherModify(0.9,'Midnight');
+}
+if(move.type==='Ground'&&this.battle.hasPseudoWeather('High Plateau')){
+accuracyModifiers.push(4915);
+value.modify(1.2,'High Plateau');
+}
+if(['Steel','Electric'].includes(move.type)&&this.battle.hasPseudoWeather('Magnetic Storm')&&
+pokemon.isGrounded(value.serverPokemon)){
+value.set(0,'Magnetic Storm');
+return value;
+}
+
+
 if(this.battle.tier.includes('Super Staff Bros')){
 if(move.id==='alting'&&pokemon.shiny){
 value.set(100);
@@ -2490,6 +2512,8 @@ case'desolateland':
 case'raindance':
 case'primordialsea':
 case'stormsurge':
+case'toxicmist':
+case'midnight':
 if(value.tryItem('Utility Umbrella'))break;
 value.weatherModify(2);
 break;

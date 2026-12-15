@@ -1816,8 +1816,14 @@ export class BattleTooltips {
 					moveType = 'Ice';
 					break;
 				case 'toxicmist':
-					// Entomon: Toxic Mist (Toxic Pledge combo) makes it Toxic type (internal Poison)
+					// Entomon: Toxic Mist makes it Toxic type (internal Poison), Midnight Mental (internal Psychic);
+					// a Utility Umbrella holder ignores both
+					if (value.tryItem('Utility Umbrella')) break;
 					moveType = 'Poison';
+					break;
+				case 'midnight':
+					if (value.tryItem('Utility Umbrella')) break;
+					moveType = 'Psychic';
 					break;
 				}
 			}
@@ -2306,6 +2312,22 @@ export class BattleTooltips {
 			value.itemModify(1.1, "Wide Lens");
 		}
 
+		// Entomon battlefield (the server's data/mods/entomon/battlefield.ts)
+		if (move.type !== 'Psychic' && value.tryWeather('Midnight')) {
+			// non-Mental moves; a target holding Utility Umbrella ignores it (unknown here)
+			accuracyModifiers.push(3686);
+			value.weatherModify(0.9, 'Midnight');
+		}
+		if (move.type === 'Ground' && this.battle.hasPseudoWeather('High Plateau')) {
+			accuracyModifiers.push(4915);
+			value.modify(1.2, 'High Plateau');
+		}
+		if (['Steel', 'Electric'].includes(move.type) && this.battle.hasPseudoWeather('Magnetic Storm') &&
+			pokemon.isGrounded(value.serverPokemon)) {
+			value.set(0, 'Magnetic Storm');
+			return value;
+		}
+
 		// SSB
 		if (this.battle.tier.includes('Super Staff Bros')) {
 			if (move.id === 'alting' && pokemon.shiny) {
@@ -2490,6 +2512,8 @@ export class BattleTooltips {
 				case 'raindance':
 				case 'primordialsea':
 				case 'stormsurge':
+				case 'toxicmist': // Entomon weathers: a Utility Umbrella holder ignores them too
+				case 'midnight':
 					if (value.tryItem('Utility Umbrella')) break;
 					value.weatherModify(2);
 					break;
