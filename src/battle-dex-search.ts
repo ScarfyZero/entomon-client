@@ -33,7 +33,7 @@ declare const BattleTeambuilderTable: any;
  * Backend for search UIs.
  */
 /** "Past" moves the server's entomon mod makes legal again in Entomon formats */
-const ENTOMON_LEGAL_PAST_MOVES = ['skydrop', 'thousandarrows', 'skyuppercut'];
+const ENTOMON_LEGAL_PAST_MOVES = ['skydrop', 'thousandarrows', 'skyuppercut', 'anchorshot'];
 
 export class DexSearch {
 	query = '';
