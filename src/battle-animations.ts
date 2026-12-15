@@ -61,6 +61,8 @@ export class BattleScene implements BattleSceneStub {
 	$bgEffect: JQuery = null!;
 	$bg: JQuery = null!;
 	$sprite: JQuery = null!;
+	/** Entomon: shadows under raised (airborne / up high) Pokemon, below every sprite */
+	$shadows: JQuery = null!;
 	$sprites: [JQuery, JQuery] = [null!, null!];
 	$spritesFront: [JQuery, JQuery] = [null!, null!];
 	$stat: JQuery = null!;
@@ -162,6 +164,8 @@ export class BattleScene implements BattleSceneStub {
 		this.$spritesFront = [$('<div></div>'), $('<div></div>')];
 		this.sideConditions = [{}, {}];
 
+		this.$shadows = $('<div></div>');
+		this.$sprite.append(this.$shadows);
 		this.$sprite.append(this.$sprites[1]);
 		this.$sprite.append(this.$spritesFront[1]);
 		this.$sprite.append(this.$spritesFront[0]);
@@ -551,6 +555,12 @@ export class BattleScene implements BattleSceneStub {
 			animEntry = BattleMoveAnims['tackle'];
 		}
 		animEntry.anim(this, participants.map(p => p.sprite));
+		// Entomon raised sprites: after a two-turn move's attack, settle back at the (raised) resting place
+		const attacker = participants[0]?.sprite;
+		if (attacker?.preparing) {
+			attacker.preparing = false;
+			attacker.animRest(300, 'linear');
+		}
 	}
 
 	runOtherAnim(moveid: ID, participants: Pokemon[]) {
@@ -573,6 +583,8 @@ export class BattleScene implements BattleSceneStub {
 		const moveAnim = BattleMoveAnims[moveid];
 		if (!moveAnim.prepareAnim) return;
 		moveAnim.prepareAnim(this, [attacker.sprite, defender.sprite]);
+		// Entomon raised sprites: the sprite is off in the sky or underground until the attack lands
+		if (PokemonSprite.HIDING_PREPARE_MOVES.includes(moveid)) attacker.sprite.preparing = true;
 	}
 
 	updateGen() {
@@ -1967,6 +1979,24 @@ export class PokemonSprite extends Sprite {
 
 	effects: { [id: string]: Sprite[] } = {};
 
+	/**
+	 * Entomon raised sprites: an airborne Entomon (the server's `airborne` volatile) floats a little
+	 * above the ground, one up high in the Sky Arena (`skyhigh`) much higher, each with a shadow on
+	 * the ground below it. A Roost turn brings it down. `lift` is added to `y` (see recalculatePos),
+	 * so every animation that starts from or returns to `y` uses the raised place.
+	 */
+	static readonly AIRBORNE_LIFT = 14;
+	static readonly SKY_LIFT = 46;
+	/** Two-turn moves whose prepare animation moves the user away until the attack */
+	static readonly HIDING_PREPARE_MOVES = [
+		'fly', 'bounce', 'dig', 'dive', 'phantomforce', 'shadowforce', 'skydrop',
+	] as ID[];
+	lift = 0;
+	slot = 0;
+	/** Mid two-turn move (Fly, Dig...): the lift changes place but doesn't move the sprite back */
+	preparing = false;
+	$shadow: JQuery | null = null;
+
 	constructor(spriteData: SpriteData | null, pos: InitScenePos, scene: BattleScene, isFrontSprite: boolean) {
 		super(spriteData, pos, scene);
 		this.cryurl = this.sp.cryurl;
@@ -1979,7 +2009,96 @@ export class PokemonSprite extends Sprite {
 		this.$statbar = null;
 		if (this.$sub) this.$sub.remove();
 		this.$sub = null;
+		if (this.$shadow) this.$shadow.remove();
+		this.$shadow = null;
 		this.scene = null!;
+	}
+
+	/** Entomon raised sprites: how high this Pokemon should be drawn now (0: on the ground) */
+	getLift(pokemon: Pokemon) {
+		if (!this.scene.battle.format?.isEntomon || !pokemon.isActive() || pokemon.fainted) return 0;
+		if (pokemon.hasTurnstatus('roost' as ID)) return 0;
+		if (pokemon.volatiles['skyhigh']) return PokemonSprite.SKY_LIFT;
+		if (pokemon.volatiles['airborne']) return PokemonSprite.AIRBORNE_LIFT;
+		return 0;
+	}
+	/** Entomon raised sprites: move to the right height (smoothly unless `instant`) */
+	updateLift(pokemon: Pokemon, instant?: boolean) {
+		const lift = this.getLift(pokemon);
+		if (lift === this.lift && !!lift === !!this.$shadow) return;
+		const falling = lift < this.lift;
+		this.lift = lift;
+		this.recalculatePos(this.slot);
+		this.updateShadow(instant);
+		if (instant) {
+			if (!this.preparing) this.animReset();
+			this.$statbar?.css({ left: this.statbarLeft, top: this.statbarTop });
+			return;
+		}
+		this.$statbar?.animate({ left: this.statbarLeft, top: this.statbarTop }, 450);
+		if (this.preparing) return; // the attack brings it back to the new place
+		// forced down (Smack Down, Thousand Arrows...): a fast drop; otherwise a gentle glide
+		this.animRest(450, falling && pokemon.volatiles['smackdown'] ? 'accel' : 'swing');
+		this.scene.waitFor(this.$el);
+	}
+	/** Animate to the resting place (with a substitute, the sub in front and the Pokemon behind it) */
+	animRest(time: number, transition?: string) {
+		if (!this.scene.animating) return;
+		if (this.$sub) {
+			this.$el.animate(this.scene.posT({
+				x: this.x, y: this.y, z: this.behind(30), opacity: 0.3,
+			}, this.sp, transition, this), time);
+			this.$sub.animate(this.scene.posT({ x: this.x, y: this.y, z: this.z }, this.subsp!, transition, this), time);
+		} else {
+			this.$el.animate(this.scene.posT({ x: this.x, y: this.y, z: this.z }, this.sp, transition, this), time);
+		}
+	}
+	/** Where the shadow sits: on the ground under the sprite's feet; smaller and fainter up high */
+	shadowLoc(): ScenePos {
+		const sky = this.lift >= PokemonSprite.SKY_LIFT;
+		const groundY = this.y - this.lift;
+		return {
+			x: this.x,
+			y: groundY - (this.sp.h / 2 + (this.sp.y || 0)) + 8,
+			z: this.z,
+			scale: sky ? 0.6 : 0.95,
+			opacity: sky ? 0.45 : 0.9,
+		};
+	}
+	updateShadow(instant?: boolean) {
+		const shadowData: SpriteData = { w: 64, h: 18, y: 0, gen: this.sp.gen };
+		if (!this.lift) {
+			const $shadow = this.$shadow;
+			this.$shadow = null;
+			if (!$shadow) return;
+			if (instant || !this.scene.animating) {
+				$shadow.remove();
+			} else {
+				$shadow.animate({ opacity: 0 }, 300, () => $shadow.remove());
+			}
+			return;
+		}
+		const loc = this.shadowLoc();
+		if (!this.$shadow) {
+			this.$shadow = $(
+				'<div class="entomon-shadow" style="position:absolute;pointer-events:none;' +
+				'background:radial-gradient(ellipse at center,rgba(0,0,0,0.55) 0%,rgba(0,0,0,0.3) 40%,rgba(0,0,0,0) 70%)"></div>'
+			);
+			this.scene.$shadows.append(this.$shadow);
+			this.$shadow.css(this.scene.pos({ ...loc, scale: 0.3, opacity: 0 }, shadowData));
+		}
+		const pos = this.scene.pos(loc, shadowData);
+		if (instant || !this.scene.animating) {
+			this.$shadow.stop(true, false).css(pos);
+		} else {
+			this.$shadow.animate(pos, 450);
+		}
+	}
+	/** Off the field (switched out, fainted): back to the ground, no shadow */
+	clearLift(instant?: boolean) {
+		this.lift = 0;
+		this.preparing = false;
+		this.updateShadow(instant);
 	}
 
 	override delay(time: number) {
@@ -2147,6 +2266,10 @@ export class PokemonSprite extends Sprite {
 	}
 	reset(pokemon: Pokemon) {
 		this.clearEffects();
+		if (this.$shadow) this.$shadow.remove();
+		this.$shadow = null;
+		this.lift = 0;
+		this.preparing = false;
 
 		if (pokemon.volatiles.formechange || pokemon.volatiles.dynamax || pokemon.volatiles.terastallize) {
 			if (!this.oldsp) this.oldsp = this.sp;
@@ -2185,7 +2308,9 @@ export class PokemonSprite extends Sprite {
 		}
 
 		if (this.$el) this.scene.$sprites[+this.isFrontSprite].append(this.$el);
+		this.lift = this.getLift(pokemon);
 		this.recalculatePos(pokemon.slot);
+		this.updateShadow(true);
 		this.resetStatbar(pokemon);
 		this.$el.css(this.scene.pos({
 			display: 'block',
@@ -2200,6 +2325,7 @@ export class PokemonSprite extends Sprite {
 	}
 	animReset() {
 		if (!this.scene.animating) return;
+		this.preparing = false;
 		if (this.$sub) {
 			this.isSubActive = true;
 			this.$el.stop(true, false);
@@ -2225,6 +2351,7 @@ export class PokemonSprite extends Sprite {
 		}
 	}
 	recalculatePos(slot: number) {
+		this.slot = slot;
 		let moreActive = this.scene.activeCount - 1;
 		let statbarOffset = 0;
 		const isFFA = this.scene.battle.gameType === 'freeforall';
@@ -2260,6 +2387,7 @@ export class PokemonSprite extends Sprite {
 			if (!this.isFrontSprite) statbarOffset = -7 * slot;
 			if (this.isFrontSprite && moreActive === 2) statbarOffset = 14 * slot - 10;
 		}
+		this.y += this.lift; // Entomon raised sprites
 		if (this.scene.gen <= 2) {
 			statbarOffset += this.isFrontSprite ? 20 : 1;
 		} else if (this.scene.gen <= 3) {
@@ -2270,7 +2398,9 @@ export class PokemonSprite extends Sprite {
 
 		let pos = this.scene.pos({
 			x: this.x,
-			y: this.y,
+			// Entomon raised sprites: a foe's status bar stays put (the far bars are already at the top,
+			// side by side in Doubles); a near Pokemon's bar rises with it
+			y: this.y - (this.isFrontSprite ? this.lift : 0),
 			z: this.z,
 		}, {
 			w: 0,
@@ -2296,6 +2426,7 @@ export class PokemonSprite extends Sprite {
 	animSummon(pokemon: Pokemon, slot: number, instant?: boolean) {
 		if (!this.scene.animating) return;
 		this.scene.$sprites[+this.isFrontSprite].append(this.$el);
+		this.clearLift(true);
 		this.recalculatePos(slot);
 
 		// 'z-index': (this.isFrontSprite ? 4-slot : 1+slot),
@@ -2386,6 +2517,7 @@ export class PokemonSprite extends Sprite {
 	animDragIn(pokemon: Pokemon, slot: number) {
 		if (!this.scene.animating) return;
 		this.scene.$sprites[+this.isFrontSprite].append(this.$el);
+		this.clearLift(true);
 		this.recalculatePos(slot);
 
 		// 'z-index': (this.isFrontSprite ? 4-slot : 1+slot),
@@ -2423,6 +2555,7 @@ export class PokemonSprite extends Sprite {
 	}
 	animDragOut(pokemon: Pokemon) {
 		if (!this.scene.animating) return this.animUnsummon(pokemon, true);
+		this.clearLift();
 		if (this.$sub) {
 			this.isSubActive = false;
 			const $sub = this.$sub;
@@ -2459,6 +2592,7 @@ export class PokemonSprite extends Sprite {
 	}
 	animUnsummon(pokemon: Pokemon, instant?: boolean) {
 		this.removeSub();
+		this.clearLift(instant);
 		if (!this.scene.animating || instant) {
 			this.$el.hide();
 			if (this.$statbar) {
@@ -2516,6 +2650,7 @@ export class PokemonSprite extends Sprite {
 	}
 	animFaint(pokemon: Pokemon) {
 		this.removeSub();
+		this.clearLift();
 		if (!this.scene.animating) {
 			this.$el.remove();
 			if (this.$statbar) {
@@ -2826,6 +2961,7 @@ export class PokemonSprite extends Sprite {
 			this.scene.$stat.append(this.$statbar);
 			updatePrevhp = true;
 		}
+		this.updateLift(pokemon);
 		let hpcolor;
 		if (updatePrevhp || updateHp) {
 			hpcolor = BattleScene.getHPColor(pokemon);

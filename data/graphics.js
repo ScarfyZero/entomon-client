@@ -98,7 +98,9 @@ BattleScene=function(){
 
 
 
-function BattleScene(battle,$frame,$logFrame){this.battle=void 0;this.animating=true;this.acceleration=1;this.gen=7;this.mod='';this.activeCount=1;this.numericId=0;this.$frame=void 0;this.$battle=null;this.$options=null;this.log=void 0;this.$terrain=null;this.$weather=null;this.$bgEffect=null;this.$bg=null;this.$sprite=null;this.$sprites=[null,null];this.$spritesFront=[null,null];this.$stat=null;this.$fx=null;this.$leftbar=null;this.$rightbar=null;this.$turn=null;this.$messagebar=null;this.$delay=null;this.$hiddenMessage=null;this.$tooltips=null;this.tooltips=void 0;this.sideConditions=[{},{}];this.preloadDone=0;this.preloadNeeded=0;this.bgm=null;this.backdropImage='';this.bgmNum=0;this.preloadCache={};this.messagebarOpen=false;this.customControls=false;this.interruptionCount=1;this.curWeather='';this.curTerrain='';this.timeOffset=0;this.pokemonTimeOffset=0;this.minDelay=0;this.activeAnimations=$();
+
+
+function BattleScene(battle,$frame,$logFrame){this.battle=void 0;this.animating=true;this.acceleration=1;this.gen=7;this.mod='';this.activeCount=1;this.numericId=0;this.$frame=void 0;this.$battle=null;this.$options=null;this.log=void 0;this.$terrain=null;this.$weather=null;this.$bgEffect=null;this.$bg=null;this.$sprite=null;this.$shadows=null;this.$sprites=[null,null];this.$spritesFront=[null,null];this.$stat=null;this.$fx=null;this.$leftbar=null;this.$rightbar=null;this.$turn=null;this.$messagebar=null;this.$delay=null;this.$hiddenMessage=null;this.$tooltips=null;this.tooltips=void 0;this.sideConditions=[{},{}];this.preloadDone=0;this.preloadNeeded=0;this.bgm=null;this.backdropImage='';this.bgmNum=0;this.preloadCache={};this.messagebarOpen=false;this.customControls=false;this.interruptionCount=1;this.curWeather='';this.curTerrain='';this.timeOffset=0;this.pokemonTimeOffset=0;this.minDelay=0;this.activeAnimations=$();
 this.battle=battle;
 
 $frame.addClass('battle');
@@ -162,6 +164,8 @@ this.$sprites=[$('<div></div>'),$('<div></div>')];
 this.$spritesFront=[$('<div></div>'),$('<div></div>')];
 this.sideConditions=[{},{}];
 
+this.$shadows=$('<div></div>');
+this.$sprite.append(this.$shadows);
 this.$sprite.append(this.$sprites[1]);
 this.$sprite.append(this.$spritesFront[1]);
 this.$sprite.append(this.$spritesFront[0]);
@@ -540,7 +544,7 @@ return false;
 
 
 
-runMoveAnim=function runMoveAnim(moveid,participants){
+runMoveAnim=function runMoveAnim(moveid,participants){var _participants$;
 if(!this.animating)return;
 var animEntry=BattleMoveAnims[moveid];
 if(this.acceleration>=3){
@@ -551,6 +555,12 @@ animEntry=BattleOtherAnims[targetsSelf?'fastanimself':isSpecial?'fastanimspecial
 animEntry=BattleMoveAnims['tackle'];
 }
 animEntry.anim(this,participants.map(function(p){return p.sprite;}));
+
+var attacker=(_participants$=participants[0])==null?void 0:_participants$.sprite;
+if(attacker!=null&&attacker.preparing){
+attacker.preparing=false;
+attacker.animRest(300,'linear');
+}
 };_proto.
 
 runOtherAnim=function runOtherAnim(moveid,participants){
@@ -573,6 +583,8 @@ if(!this.animating||this.acceleration>=3)return;
 var moveAnim=BattleMoveAnims[moveid];
 if(!moveAnim.prepareAnim)return;
 moveAnim.prepareAnim(this,[attacker.sprite,defender.sprite]);
+
+if(PokemonSprite.HIDING_PREPARE_MOVES.includes(moveid))attacker.sprite.preparing=true;
 };_proto.
 
 updateGen=function updateGen(){var _this$battle$nearSide;
@@ -1967,8 +1979,26 @@ PokemonSprite=function(_Sprite2){
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function PokemonSprite(spriteData,pos,scene,isFrontSprite){var _this5;
-_this5=_Sprite2.call(this,spriteData,pos,scene)||this;_this5.forme='';_this5.cryurl=undefined;_this5.subsp=null;_this5.$sub=null;_this5.isSubActive=false;_this5.$statbar=null;_this5.isFrontSprite=void 0;_this5.isMissedPokemon=false;_this5.oldsp=null;_this5.statbarLeft=0;_this5.statbarTop=0;_this5.left=0;_this5.top=0;_this5.effects={};
+_this5=_Sprite2.call(this,spriteData,pos,scene)||this;_this5.forme='';_this5.cryurl=undefined;_this5.subsp=null;_this5.$sub=null;_this5.isSubActive=false;_this5.$statbar=null;_this5.isFrontSprite=void 0;_this5.isMissedPokemon=false;_this5.oldsp=null;_this5.statbarLeft=0;_this5.statbarTop=0;_this5.left=0;_this5.top=0;_this5.effects={};_this5.lift=0;_this5.slot=0;_this5.preparing=false;_this5.$shadow=null;
 _this5.cryurl=_this5.sp.cryurl;
 _this5.isFrontSprite=isFrontSprite;return _this5;
 }_inheritsLoose(PokemonSprite,_Sprite2);var _proto3=PokemonSprite.prototype;_proto3.
@@ -1979,7 +2009,96 @@ if(this.$statbar)this.$statbar.remove();
 this.$statbar=null;
 if(this.$sub)this.$sub.remove();
 this.$sub=null;
+if(this.$shadow)this.$shadow.remove();
+this.$shadow=null;
 this.scene=null;
+};_proto3.
+
+
+getLift=function getLift(pokemon){var _this$scene$battle$fo;
+if(!((_this$scene$battle$fo=this.scene.battle.format)!=null&&_this$scene$battle$fo.isEntomon)||!pokemon.isActive()||pokemon.fainted)return 0;
+if(pokemon.hasTurnstatus('roost'))return 0;
+if(pokemon.volatiles['skyhigh'])return PokemonSprite.SKY_LIFT;
+if(pokemon.volatiles['airborne'])return PokemonSprite.AIRBORNE_LIFT;
+return 0;
+};_proto3.
+
+updateLift=function updateLift(pokemon,instant){var _this$$statbar2;
+var lift=this.getLift(pokemon);
+if(lift===this.lift&&!!lift===!!this.$shadow)return;
+var falling=lift<this.lift;
+this.lift=lift;
+this.recalculatePos(this.slot);
+this.updateShadow(instant);
+if(instant){var _this$$statbar;
+if(!this.preparing)this.animReset();
+(_this$$statbar=this.$statbar)==null||_this$$statbar.css({left:this.statbarLeft,top:this.statbarTop});
+return;
+}
+(_this$$statbar2=this.$statbar)==null||_this$$statbar2.animate({left:this.statbarLeft,top:this.statbarTop},450);
+if(this.preparing)return;
+
+this.animRest(450,falling&&pokemon.volatiles['smackdown']?'accel':'swing');
+this.scene.waitFor(this.$el);
+};_proto3.
+
+animRest=function animRest(time,transition){
+if(!this.scene.animating)return;
+if(this.$sub){
+this.$el.animate(this.scene.posT({
+x:this.x,y:this.y,z:this.behind(30),opacity:0.3
+},this.sp,transition,this),time);
+this.$sub.animate(this.scene.posT({x:this.x,y:this.y,z:this.z},this.subsp,transition,this),time);
+}else{
+this.$el.animate(this.scene.posT({x:this.x,y:this.y,z:this.z},this.sp,transition,this),time);
+}
+};_proto3.
+
+shadowLoc=function shadowLoc(){
+var sky=this.lift>=PokemonSprite.SKY_LIFT;
+var groundY=this.y-this.lift;
+return{
+x:this.x,
+y:groundY-(this.sp.h/2+(this.sp.y||0))+8,
+z:this.z,
+scale:sky?0.6:0.95,
+opacity:sky?0.45:0.9
+};
+};_proto3.
+updateShadow=function updateShadow(instant){
+var shadowData={w:64,h:18,y:0,gen:this.sp.gen};
+if(!this.lift){
+var $shadow=this.$shadow;
+this.$shadow=null;
+if(!$shadow)return;
+if(instant||!this.scene.animating){
+$shadow.remove();
+}else{
+$shadow.animate({opacity:0},300,function(){return $shadow.remove();});
+}
+return;
+}
+var loc=this.shadowLoc();
+if(!this.$shadow){
+this.$shadow=$(
+'<div class="entomon-shadow" style="position:absolute;pointer-events:none;'+
+'background:radial-gradient(ellipse at center,rgba(0,0,0,0.55) 0%,rgba(0,0,0,0.3) 40%,rgba(0,0,0,0) 70%)"></div>'
+);
+this.scene.$shadows.append(this.$shadow);
+this.$shadow.css(this.scene.pos(Object.assign({},loc,{scale:0.3,opacity:0}),shadowData));
+}
+var pos=this.scene.pos(loc,shadowData);
+if(instant||!this.scene.animating){
+this.$shadow.stop(true,false).css(pos);
+}else{
+this.$shadow.animate(pos,450);
+}
+};_proto3.
+
+clearLift=function clearLift(instant){
+this.lift=0;
+this.preparing=false;
+this.updateShadow(instant);
 };_proto3.
 
 delay=function delay(time){
@@ -2147,6 +2266,10 @@ this.$sub=null;
 };_proto3.
 reset=function reset(pokemon){
 this.clearEffects();
+if(this.$shadow)this.$shadow.remove();
+this.$shadow=null;
+this.lift=0;
+this.preparing=false;
 
 if(pokemon.volatiles.formechange||pokemon.volatiles.dynamax||pokemon.volatiles.terastallize){
 if(!this.oldsp)this.oldsp=this.sp;
@@ -2185,7 +2308,9 @@ return;
 }
 
 if(this.$el)this.scene.$sprites[+this.isFrontSprite].append(this.$el);
+this.lift=this.getLift(pokemon);
 this.recalculatePos(pokemon.slot);
+this.updateShadow(true);
 this.resetStatbar(pokemon);
 this.$el.css(this.scene.pos({
 display:'block',
@@ -2200,6 +2325,7 @@ for(var _id3 in pokemon.movestatuses)this.addEffect(_id3,true);
 };_proto3.
 animReset=function animReset(){
 if(!this.scene.animating)return;
+this.preparing=false;
 if(this.$sub){
 this.isSubActive=true;
 this.$el.stop(true,false);
@@ -2225,6 +2351,7 @@ z:this.z
 }
 };_proto3.
 recalculatePos=function recalculatePos(slot){
+this.slot=slot;
 var moreActive=this.scene.activeCount-1;
 var statbarOffset=0;
 var isFFA=this.scene.battle.gameType==='freeforall';
@@ -2260,6 +2387,7 @@ if(this.isFrontSprite&&!moreActive&&this.sp.pixelated)statbarOffset=15;
 if(!this.isFrontSprite)statbarOffset=-7*slot;
 if(this.isFrontSprite&&moreActive===2)statbarOffset=14*slot-10;
 }
+this.y+=this.lift;
 if(this.scene.gen<=2){
 statbarOffset+=this.isFrontSprite?20:1;
 }else if(this.scene.gen<=3){
@@ -2270,7 +2398,9 @@ statbarOffset+=this.isFrontSprite?30:20;
 
 var pos=this.scene.pos({
 x:this.x,
-y:this.y,
+
+
+y:this.y-(this.isFrontSprite?this.lift:0),
 z:this.z
 },{
 w:0,
@@ -2296,6 +2426,7 @@ this.$el.appendTo(this.$el.parent());
 animSummon=function animSummon(pokemon,slot,instant){
 if(!this.scene.animating)return;
 this.scene.$sprites[+this.isFrontSprite].append(this.$el);
+this.clearLift(true);
 this.recalculatePos(slot);
 
 
@@ -2386,6 +2517,7 @@ this.dogarsCheck(pokemon);
 animDragIn=function animDragIn(pokemon,slot){
 if(!this.scene.animating)return;
 this.scene.$sprites[+this.isFrontSprite].append(this.$el);
+this.clearLift(true);
 this.recalculatePos(slot);
 
 
@@ -2423,6 +2555,7 @@ this.dogarsCheck(pokemon);
 };_proto3.
 animDragOut=function animDragOut(pokemon){
 if(!this.scene.animating)return this.animUnsummon(pokemon,true);
+this.clearLift();
 if(this.$sub){
 this.isSubActive=false;
 var $sub=this.$sub;
@@ -2459,6 +2592,7 @@ $statbar.remove();
 };_proto3.
 animUnsummon=function animUnsummon(pokemon,instant){
 this.removeSub();
+this.clearLift(instant);
 if(!this.scene.animating||instant){
 this.$el.hide();
 if(this.$statbar){
@@ -2516,6 +2650,7 @@ $statbar.remove();
 };_proto3.
 animFaint=function animFaint(pokemon){var _this7=this;
 this.removeSub();
+this.clearLift();
 if(!this.scene.animating){
 this.$el.remove();
 if(this.$statbar){
@@ -2826,6 +2961,7 @@ this.$statbar=$(this.getStatbarHTML(pokemon));
 this.scene.$stat.append(this.$statbar);
 updatePrevhp=true;
 }
+this.updateLift(pokemon);
 var hpcolor;
 if(updatePrevhp||updateHp){
 hpcolor=BattleScene.getHPColor(pokemon);
@@ -2931,7 +3067,7 @@ $hptext.html(pokemon.hpWidth(100)+"%");
 $hptext.show();
 $hptextborder.show();
 }
-};return PokemonSprite;}(Sprite);PokemonSprite.statusTable={formechange:null,typechange:null,typeadd:null,dynamax:['Dynamaxed','good'],trapped:null,throatchop:['Throat Chop','bad'],confusion:['Confused','bad'],healblock:['Heal Block','bad'],yawn:['Drowsy','bad'],flashfire:['Flash Fire','good'],imprison:['Imprisoning foe','good'],autotomize:['Lightened','neutral'],miracleeye:['Miracle Eye','bad'],foresight:['Foresight','bad'],telekinesis:['Telekinesis','neutral'],transform:['Transformed','neutral'],powertrick:['Power Trick','neutral'],curse:['Curse','bad'],nightmare:['Nightmare','bad'],attract:['Infatuation','bad'],torment:['Torment','bad'],taunt:['Taunt','bad'],disable:['Disable','bad'],embargo:['Embargo','bad'],ingrain:['Ingrain','good'],aquaring:['Aqua Ring','good'],stockpile1:['Stockpile','good'],stockpile2:['Stockpile&times;2','good'],stockpile3:['Stockpile&times;3','good'],perish0:['Perish now','bad'],perish1:['Perish next turn','bad'],perish2:['Perish in 2','bad'],perish3:['Perish in 3','bad'],airballoon:['Balloon','good'],leechseed:['Leech Seed','bad'],encore:['Encore','bad'],mustrecharge:['Must recharge','bad'],bide:['Bide','good'],magnetrise:['Magnet Rise','good'],airborne:['Airborne','good'],skyhigh:['Sky High','good'],smackdown:['Smack Down','bad'],focusenergy:['Critical Hit Boost','good'],dragoncheer:['Critical Hit Boost','good'],slowstart:['Slow Start','bad'],protosynthesisatk:['Protosynthesis: Atk','good'],protosynthesisdef:['Protosynthesis: Def','good'],protosynthesisspa:['Protosynthesis: SpA','good'],protosynthesisspd:['Protosynthesis: SpD','good'],protosynthesisspe:['Protosynthesis: Spe','good'],quarkdriveatk:['Quark Drive: Atk','good'],quarkdrivedef:['Quark Drive: Def','good'],quarkdrivespa:['Quark Drive: SpA','good'],quarkdrivespd:['Quark Drive: SpD','good'],quarkdrivespe:['Quark Drive: Spe','good'],fallen1:['Fallen: 1','good'],fallen2:['Fallen: 2','good'],fallen3:['Fallen: 3','good'],fallen4:['Fallen: 4','good'],fallen5:['Fallen: 5','good'],noretreat:['No Retreat','bad'],octolock:['Octolock','bad'],tarshot:['Tar Shot','bad'],saltcure:['Salt Cure','bad'],syrupbomb:['Syrupy','bad'],doomdesire:null,futuresight:null,mimic:['Mimic','good'],watersport:['Water Sport','good'],mudsport:['Mud Sport','good'],substitute:null,uproar:['Uproar','neutral'],rage:['Rage','neutral'],roost:['Landed','neutral'],protect:['Protect','good'],quickguard:['Quick Guard','good'],wideguard:['Wide Guard','good'],craftyshield:['Crafty Shield','good'],matblock:['Mat Block','good'],maxguard:['Max Guard','good'],helpinghand:['Helping Hand','good'],magiccoat:['Magic Coat','good'],destinybond:['Destiny Bond','good'],snatch:['Snatch','good'],grudge:['Grudge','good'],charge:['Charge','good'],endure:['Endure','good'],focuspunch:['Focusing','neutral'],shelltrap:['Trap set','neutral'],powder:['Powder','bad'],electrify:['Electrify','bad'],glaiverush:['Glaive Rush','bad'],ragepowder:['Rage Powder','good'],followme:['Follow Me','good'],instruct:['Instruct','neutral'],beakblast:['Beak Blast','neutral'],laserfocus:['Laser Focus','good'],spotlight:['Spotlight','neutral'],itemremoved:null,bind:['Bind','bad'],clamp:['Clamp','bad'],firespin:['Fire Spin','bad'],infestation:['Infestation','bad'],magmastorm:['Magma Storm','bad'],sandtomb:['Sand Tomb','bad'],snaptrap:['Snap Trap','bad'],thundercage:['Thunder Cage','bad'],whirlpool:['Whirlpool','bad'],wrap:['Wrap','bad'],mist:['Mist','good'],lightscreen:['Light Screen','good'],reflect:['Reflect','good']};
+};return PokemonSprite;}(Sprite);PokemonSprite.statusTable={formechange:null,typechange:null,typeadd:null,dynamax:['Dynamaxed','good'],trapped:null,throatchop:['Throat Chop','bad'],confusion:['Confused','bad'],healblock:['Heal Block','bad'],yawn:['Drowsy','bad'],flashfire:['Flash Fire','good'],imprison:['Imprisoning foe','good'],autotomize:['Lightened','neutral'],miracleeye:['Miracle Eye','bad'],foresight:['Foresight','bad'],telekinesis:['Telekinesis','neutral'],transform:['Transformed','neutral'],powertrick:['Power Trick','neutral'],curse:['Curse','bad'],nightmare:['Nightmare','bad'],attract:['Infatuation','bad'],torment:['Torment','bad'],taunt:['Taunt','bad'],disable:['Disable','bad'],embargo:['Embargo','bad'],ingrain:['Ingrain','good'],aquaring:['Aqua Ring','good'],stockpile1:['Stockpile','good'],stockpile2:['Stockpile&times;2','good'],stockpile3:['Stockpile&times;3','good'],perish0:['Perish now','bad'],perish1:['Perish next turn','bad'],perish2:['Perish in 2','bad'],perish3:['Perish in 3','bad'],airballoon:['Balloon','good'],leechseed:['Leech Seed','bad'],encore:['Encore','bad'],mustrecharge:['Must recharge','bad'],bide:['Bide','good'],magnetrise:['Magnet Rise','good'],airborne:['Airborne','good'],skyhigh:['Sky High','good'],smackdown:['Smack Down','bad'],focusenergy:['Critical Hit Boost','good'],dragoncheer:['Critical Hit Boost','good'],slowstart:['Slow Start','bad'],protosynthesisatk:['Protosynthesis: Atk','good'],protosynthesisdef:['Protosynthesis: Def','good'],protosynthesisspa:['Protosynthesis: SpA','good'],protosynthesisspd:['Protosynthesis: SpD','good'],protosynthesisspe:['Protosynthesis: Spe','good'],quarkdriveatk:['Quark Drive: Atk','good'],quarkdrivedef:['Quark Drive: Def','good'],quarkdrivespa:['Quark Drive: SpA','good'],quarkdrivespd:['Quark Drive: SpD','good'],quarkdrivespe:['Quark Drive: Spe','good'],fallen1:['Fallen: 1','good'],fallen2:['Fallen: 2','good'],fallen3:['Fallen: 3','good'],fallen4:['Fallen: 4','good'],fallen5:['Fallen: 5','good'],noretreat:['No Retreat','bad'],octolock:['Octolock','bad'],tarshot:['Tar Shot','bad'],saltcure:['Salt Cure','bad'],syrupbomb:['Syrupy','bad'],doomdesire:null,futuresight:null,mimic:['Mimic','good'],watersport:['Water Sport','good'],mudsport:['Mud Sport','good'],substitute:null,uproar:['Uproar','neutral'],rage:['Rage','neutral'],roost:['Landed','neutral'],protect:['Protect','good'],quickguard:['Quick Guard','good'],wideguard:['Wide Guard','good'],craftyshield:['Crafty Shield','good'],matblock:['Mat Block','good'],maxguard:['Max Guard','good'],helpinghand:['Helping Hand','good'],magiccoat:['Magic Coat','good'],destinybond:['Destiny Bond','good'],snatch:['Snatch','good'],grudge:['Grudge','good'],charge:['Charge','good'],endure:['Endure','good'],focuspunch:['Focusing','neutral'],shelltrap:['Trap set','neutral'],powder:['Powder','bad'],electrify:['Electrify','bad'],glaiverush:['Glaive Rush','bad'],ragepowder:['Rage Powder','good'],followme:['Follow Me','good'],instruct:['Instruct','neutral'],beakblast:['Beak Blast','neutral'],laserfocus:['Laser Focus','good'],spotlight:['Spotlight','neutral'],itemremoved:null,bind:['Bind','bad'],clamp:['Clamp','bad'],firespin:['Fire Spin','bad'],infestation:['Infestation','bad'],magmastorm:['Magma Storm','bad'],sandtomb:['Sand Tomb','bad'],snaptrap:['Snap Trap','bad'],thundercage:['Thunder Cage','bad'],whirlpool:['Whirlpool','bad'],wrap:['Wrap','bad'],mist:['Mist','good'],lightscreen:['Light Screen','good'],reflect:['Reflect','good']};PokemonSprite.AIRBORNE_LIFT=14;PokemonSprite.SKY_LIFT=46;PokemonSprite.HIDING_PREPARE_MOVES=['fly','bounce','dig','dive','phantomforce','shadowforce','skydrop'];
 
 
 
