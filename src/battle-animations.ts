@@ -278,7 +278,7 @@ export class BattleScene implements BattleSceneStub {
 	) {
 		if (typeof effect === 'string') effect = BattleEffects[effect];
 
-		let $effect = $(`<img src="${effect.url!}" style="display:block;position:absolute" />`);
+		let $effect = $(`<img src="${effect.url!}" style="display:block;position:absolute"${effect.mirrored ? ' class="mirrored"' : ''} />`);
 		this.$fx.append($effect);
 		if (additionalCss) $effect.css(additionalCss);
 		$effect = this.$fx.children().last();
@@ -910,7 +910,7 @@ export class BattleScene implements BattleSceneStub {
 				textBuf += pokemon.speciesForme;
 				let url = spriteData.url;
 				// if (this.paused) url.replace('/xyani', '/xy').replace('.gif', '.png');
-				buf += `<img src="${url}" width="${spriteData.w}" height="${spriteData.h}" style="position:absolute;top:${Math.floor(y - spriteData.h / 2)}px;left:${Math.floor(x - spriteData.w / 2)}px" />`;
+				buf += `<img src="${url}"${spriteData.mirrored ? ' class="mirrored"' : ''} width="${spriteData.w}" height="${spriteData.h}" style="position:absolute;top:${Math.floor(y - spriteData.h / 2)}px;left:${Math.floor(x - spriteData.w / 2)}px" />`;
 				buf2 += `<div style="position:absolute;top:${y + 45}px;left:${x - 40}px;width:80px;font-size:10px;text-align:center;color:#FFF;">`;
 				const gender = pokemon.gender;
 				if (gender === 'M' || gender === 'F') {
@@ -1786,7 +1786,7 @@ export class Sprite {
 		if (spriteData) {
 			sp = spriteData;
 			let rawHTML = sp.rawHTML ||
-				`<img src="${sp.url!}" style="display:none;position:absolute"${sp.pixelated ? ' class="pixelated"' : ''} />`;
+				`<img src="${sp.url!}" style="display:none;position:absolute"${Dex.spriteClass(sp)} />`;
 			this.$el = $(rawHTML);
 		} else {
 			sp = {
@@ -2144,6 +2144,7 @@ export class PokemonSprite extends Sprite {
 
 		const $el = this.isSubActive ? this.$sub! : this.$el;
 		$el.attr('src', sp.url!);
+		if (!this.isSubActive) $el.toggleClass('mirrored', !!sp.mirrored);
 		$el.css(this.scene.pos({
 			x: this.x,
 			y: this.y,
@@ -2295,7 +2296,7 @@ export class PokemonSprite extends Sprite {
 		if (this.$el) {
 			this.$el.stop(true, false);
 			this.$el.remove();
-			const $newEl = $(`<img src="${this.sp.url!}" style="display:none;position:absolute"${this.sp.pixelated ? ' class="pixelated"' : ''} />`);
+			const $newEl = $(`<img src="${this.sp.url!}" style="display:none;position:absolute"${Dex.spriteClass(this.sp)} />`);
 			this.$el = $newEl;
 		}
 
@@ -2744,7 +2745,7 @@ export class PokemonSprite extends Sprite {
 			}
 		}
 		// Constructing here gives us 300ms extra time to preload the new sprite
-		let $newEl = $('<img src="' + sp.url + '" style="display:block;opacity:0;position:absolute"' + (sp.pixelated ? ' class="pixelated"' : '') + ' />');
+		let $newEl = $('<img src="' + sp.url + '" style="display:block;opacity:0;position:absolute"' + Dex.spriteClass(sp) + ' />');
 		$newEl.css(this.scene.pos({
 			x: this.x,
 			y: this.y,

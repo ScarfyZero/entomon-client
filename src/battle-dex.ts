@@ -446,6 +446,8 @@ export interface SpriteData {
 	isFrontSprite?: boolean;
 	cryurl?: string;
 	shiny?: boolean;
+	/** draw the image flipped horizontally (an Entomon's back view is its front sprite, mirrored) */
+	mirrored?: boolean;
 }
 
 export interface TeambuilderSpriteData {
@@ -456,6 +458,8 @@ export interface TeambuilderSpriteData {
 	spriteid: string;
 	shiny?: boolean;
 	pixelated?: boolean;
+	/** site the sprite is loaded from; defaults to Dex.resourcePrefix (Entomon use Dex.entomonPrefix) */
+	prefix?: string;
 }
 
 export const Dex = new class implements ModdedDex {
@@ -488,6 +492,28 @@ export const Dex = new class implements ModdedDex {
 		const protocol = (window.document?.location?.protocol !== 'http:') ? 'https:' : '';
 		return `${protocol}//${window.Config ? Config.routes.client : 'play.pokemonshowdown.com'}/fx/`;
 	})();
+
+	/**
+	 * Entomon sprites and icons come from the site this client page is served from (entomon-client on
+	 * GitHub Pages, or the local client folder), not from play.pokemonshowdown.com:
+	 * sprites/gen5/<id>.png (96x96 front sprites) and sprites/entomonicons/<id>.png (40x30 icons).
+	 */
+	entomonPrefix = (() => {
+		const loc = window.document?.location;
+		if (!loc || !/^(https?|file):$/.test(loc.protocol)) return 'https://scarfyzero.github.io/entomon-client/';
+		return loc.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+	})();
+
+	/** Entomon are the custom species, dex number 20000 and up */
+	isEntomonSpecies(species: Species) {
+		return species.exists !== false && species.num >= 20000;
+	}
+
+	/** ` class="..."` for a sprite <img>: pixelated and/or mirrored */
+	spriteClass(sp: SpriteData) {
+		const classes = [sp.pixelated ? 'pixelated' : '', sp.mirrored ? 'mirrored' : ''].filter(Boolean);
+		return classes.length ? ` class="${classes.join(' ')}"` : '';
+	}
 
 	loadedSpriteData = { xy: 1, bw: 0 };
 	loadedTextData: { [lang: string]: 1 | Promise<void> } = { en: 1 };
@@ -953,7 +979,15 @@ export const Dex = new class implements ModdedDex {
 			isFrontSprite: false,
 			cryurl: '',
 			shiny: options.shiny,
+			mirrored: false,
 		};
+		if (this.isEntomonSpecies(species)) {
+			spriteData.url = `${Dex.entomonPrefix}sprites/gen5/${species.id}.png`;
+			spriteData.isFrontSprite = isFront;
+			spriteData.mirrored = !isFront;
+			spriteData.gen = 5;
+			return spriteData;
+		}
 		let name = species.spriteid;
 		let dir;
 		let facing;
@@ -1152,12 +1186,16 @@ export const Dex = new class implements ModdedDex {
 			// @ts-expect-error safe, but too lazy to cast
 			id = toID(pokemon.volatiles.formechange[1]);
 		}
+		const fainted = ((pokemon as Pokemon | ServerPokemon)?.fainted ?
+			`;opacity:.3;filter:grayscale(100%) brightness(.5)` : ``);
+		const iconSpecies = this.species.get(id);
+		if (this.isEntomonSpecies(iconSpecies)) {
+			return `background:transparent url(${Dex.entomonPrefix}sprites/entomonicons/${iconSpecies.id}.png) no-repeat scroll 0px 0px${fainted}`;
+		}
 		let num = this.getPokemonIconNum(id, pokemon?.gender === 'F', facingLeft);
 
 		let top = Math.floor(num / 12) * 30;
 		let left = (num % 12) * 40;
-		let fainted = ((pokemon as Pokemon | ServerPokemon)?.fainted ?
-			`;opacity:.3;filter:grayscale(100%) brightness(.5)` : ``);
 		return `background:transparent url(${Dex.resourcePrefix}sprites/pokemonicons-sheet.png?v22) no-repeat scroll -${left}px -${top}px${fainted}`;
 	}
 
@@ -1175,6 +1213,9 @@ export const Dex = new class implements ModdedDex {
 			}
 		}
 		if (species.exists === false) return { spriteDir: 'sprites/gen5', spriteid: '0', x: 10, y: 5, pixelated: true };
+		if (this.isEntomonSpecies(species)) {
+			return { spriteDir: 'sprites/gen5', spriteid: species.id, x: 10, y: 5, pixelated: true, prefix: Dex.entomonPrefix };
+		}
 		if (Dex.afdMode) {
 			return {
 				spriteid,
@@ -1242,7 +1283,7 @@ export const Dex = new class implements ModdedDex {
 		const data = this.getTeambuilderSpriteData(pokemon, dex);
 		const shiny = (data.shiny ? '-shiny' : '');
 		const resize = (data.h ? `background-size:${data.h}px` : '');
-		return `background-image:url(${Dex.resourcePrefix}${data.spriteDir}${shiny}/${data.spriteid}.png);background-position:${data.x + xOffset}px ${data.y + yOffset}px;background-repeat:no-repeat;${resize}`;
+		return `background-image:url(${data.prefix || Dex.resourcePrefix}${data.spriteDir}${shiny}/${data.spriteid}.png);background-position:${data.x + xOffset}px ${data.y + yOffset}px;background-repeat:no-repeat;${resize}`;
 	}
 
 	getItemIcon(item: any) {

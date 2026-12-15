@@ -840,6 +840,10 @@ License: GPLv2
 .trainer .picon {
 	margin: 0 -4px;
 }
+/* Entomon: an Entomon's back view is its front sprite, mirrored (Dex.getSpriteData sets `mirrored`) */
+img.mirrored {
+	transform: scaleX(-1);
+}
 .pixelated, .itemicon, .picon, .trainersprite {
 	image-rendering: -moz-crisp-edges;
 	image-rendering: pixelated;
