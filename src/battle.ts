@@ -663,6 +663,10 @@ const PLEDGE_SIDE_EFFECTS: { [id: string]: string } = {
 	ghostpledge: 'Dread',
 	steelpledge: 'Iron Wall',
 };
+/** Entomon terrains (one at a time, like the base game's; the clashes included). See the server's data/mods/entomon/battlefield.ts */
+const ENTOMON_TERRAINS = [
+	'flood', 'tallgrass', 'highplateau', 'ferrocage', 'murkyvalley', 'dazzlingdome', 'marshlands', 'magneticstorm',
+];
 /** Entomon Pledge combo effects on the whole field (pseudo-weathers), by move id: their display names */
 const PLEDGE_FIELD_EFFECTS: { [id: string]: string } = {
 	darkpledge: 'Murk',
@@ -1481,7 +1485,7 @@ export class Battle {
 		this.turnsSinceMoved = 0;
 		this.scene.updateAcceleration();
 	}
-	changeWeather(weatherName: string, poke?: Pokemon, isUpkeep?: boolean, ability?: Dex.Effect) {
+	changeWeather(weatherName: string, poke?: Pokemon, isUpkeep?: boolean, ability?: Dex.Effect, from?: string) {
 		let weather = toID(weatherName);
 		if (!weather || weather === 'none') {
 			weather = '' as ID;
@@ -1507,10 +1511,10 @@ export class Battle {
 			} else if (isExtremeWeather) {
 				this.weatherTimeLeft = 0;
 				this.weatherMinTimeLeft = 0;
-			} else if (weather === 'toxicmist') {
-				// Entomon: Toxic Mist (Toxic Pledge combo) always lasts 4 turns
-				this.weatherTimeLeft = 4;
-				this.weatherMinTimeLeft = 4;
+			} else if (weather === 'toxicmist' || weather === 'midnight') {
+				// Entomon weathers with no extending rock: 5 turns from their move, 4 from the Toxic Pledge combo
+				this.weatherTimeLeft = toID(from) === 'movepoisonpledge' ? 4 : 5;
+				this.weatherMinTimeLeft = 0;
 			} else {
 				this.weatherTimeLeft = (this.gen <= 3 ? 5 : 8);
 				this.weatherMinTimeLeft = (this.gen <= 3 ? 0 : 5);
@@ -3224,7 +3228,7 @@ export class Battle {
 			if (!effect.id || effect.id === 'none') {
 				kwArgs.from = this.weather;
 			}
-			this.changeWeather(effect.name, poke, !!kwArgs.upkeep, ability);
+			this.changeWeather(effect.name, poke, !!kwArgs.upkeep, ability, kwArgs.from);
 			this.log(args, kwArgs);
 			break;
 		}
@@ -3235,10 +3239,11 @@ export class Battle {
 			this.activateAbility(poke, fromeffect);
 			let minTimeLeft = 5;
 			let maxTimeLeft = 0;
-			if (effect.id.endsWith('terrain')) {
+			const isTerrain = (id: string) => id.endsWith('terrain') || ENTOMON_TERRAINS.includes(id);
+			if (isTerrain(effect.id)) {
 				for (let i = this.pseudoWeather.length - 1; i >= 0; i--) {
 					let pwID = toID(this.pseudoWeather[i][0]);
-					if (pwID.endsWith('terrain')) {
+					if (isTerrain(pwID)) {
 						this.pseudoWeather.splice(i, 1);
 						continue;
 					}

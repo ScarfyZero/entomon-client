@@ -32,6 +32,9 @@ declare const BattleTeambuilderTable: any;
 /**
  * Backend for search UIs.
  */
+/** "Past" moves the server's entomon mod makes legal again in Entomon formats */
+const ENTOMON_LEGAL_PAST_MOVES = ['skydrop'];
+
 export class DexSearch {
 	query = '';
 
@@ -1853,7 +1856,9 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 					) {
 						continue;
 					}
-					if (!this.formatType?.includes('natdex') && move.isNonstandard === "Past") {
+					// Entomon formats make some "Past" moves legal again (the server's entomon mod, e.g. Sky Drop)
+					const entomonLegal = this.format.includes('entomon') && ENTOMON_LEGAL_PAST_MOVES.includes(moveid);
+					if (!this.formatType?.includes('natdex') && move.isNonstandard === "Past" && !entomonLegal) {
 						continue;
 					}
 					if (

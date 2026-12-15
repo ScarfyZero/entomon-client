@@ -447,6 +447,11 @@ License: GPLv2
 	background-blend-mode: color, normal;
 	color: #3D1F4F;
 }
+/* Entomon: Midnight weather - a night sky */
+.midnightweather {
+	background: linear-gradient(180deg, #070B24 0%, #141E4A 55%, #2A3A78 100%) no-repeat scroll left top;
+	color: #C8D2FF;
+}
 .snowscapeweather,
 .hailweather {
 	background: #AADDEE url(../fx/weather-hail.png) no-repeat scroll left top;
@@ -471,6 +476,98 @@ License: GPLv2
 .psychicterrainweather {
 	background: #CCAAEE url(../fx/weather-psychicterrain.png) no-repeat scroll left top;
 	color: #441155;
+}
+/* Entomon terrains, clashes and domains: the base terrain and room textures, recoloured (see the server's data/mods/entomon/battlefield.ts) */
+/* Flood (Aquatic terrain) */
+.floodweather {
+	background: linear-gradient(#2F7FD8, #1E5FB0) no-repeat scroll left top,
+		#88BBEE url(../fx/weather-mistyterrain.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #0B3366;
+}
+/* Tall Grass (Flora terrain) */
+.tallgrassweather {
+	background: linear-gradient(#3E9A2E, #2C7A22) no-repeat scroll left top,
+		#AADD99 url(../fx/weather-grassyterrain.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #1E4411;
+}
+/* High Plateau (Terra terrain) */
+.highplateauweather {
+	background: linear-gradient(#B07A3A, #8A5A2A) no-repeat scroll left top,
+		#DDCCAA url(../fx/weather-grassyterrain.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #4A3315;
+}
+/* Ferro Cage (Metal terrain) */
+.ferrocageweather {
+	background: linear-gradient(#8A96A6, #5E6A7A) no-repeat scroll left top,
+		#C8CCD4 url(../fx/weather-electricterrain.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #2E3440;
+}
+/* Murky Valley (Abyssal terrain) */
+.murkyvalleyweather {
+	background: linear-gradient(#3A2A5A, #1E1A3A) no-repeat scroll left top,
+		#8877AA url(../fx/weather-mistyterrain.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #E0D8F0;
+}
+/* Dazzling Dome (Radiant terrain) */
+.dazzlingdomeweather {
+	background: linear-gradient(#F2D23A, #F7B52A) no-repeat scroll left top,
+		#FFF2AA url(../fx/weather-electricterrain.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #5A4400;
+}
+/* Marshlands (Flood + Tall Grass clash) */
+.marshlandsweather {
+	background: linear-gradient(#3F8A78, #556B2F) no-repeat scroll left top,
+		#A8C8A0 url(../fx/weather-grassyterrain.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #1A3A2A;
+}
+/* Magnetic Storm (Ferro Cage + Dazzling Dome clash) */
+.magneticstormweather {
+	background: linear-gradient(#5A6AE0, #8A4AD8) no-repeat scroll left top,
+		#B8C0F0 url(../fx/weather-electricterrain.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #1A1A55;
+}
+/* Warp Zone (Mystic domain) */
+.warpzoneweather {
+	background: linear-gradient(#E85AC8, #9A4AE8) no-repeat scroll left top,
+		#EEBBEE url(../fx/weather-trickroom.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #4A1144;
+}
+/* Equilibrium (Geno domain) */
+.equilibriumweather {
+	background: linear-gradient(#7AB83A, #9AC85A) no-repeat scroll left top,
+		#CCE0AA url(../fx/weather-wonderroom.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #2A4411;
+}
+/* Dojo (Martial domain) */
+.dojoweather {
+	background: linear-gradient(#D86A2A, #B84A1A) no-repeat scroll left top,
+		#EEC8AA url(../fx/weather-magicroom.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #4A2211;
+}
+/* Graveyard (Phantom domain) */
+.graveyardweather {
+	background: linear-gradient(#4A4A6A, #2A2A3A) no-repeat scroll left top,
+		#9A9AB0 url(../fx/weather-gravity.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #E8E8F4;
+}
+/* Wildlands (Beast domain) */
+.wildlandsweather {
+	background: linear-gradient(#B8402A, #7A2A1A) no-repeat scroll left top,
+		#DDAA88 url(../fx/weather-grassyterrain.png) no-repeat scroll left top;
+	background-blend-mode: color, normal;
+	color: #4A1A0A;
 }
 .gravityweather {
 	background: #DDAAEE url(../fx/weather-gravity.png) no-repeat scroll left top;

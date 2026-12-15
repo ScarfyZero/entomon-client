@@ -664,6 +664,10 @@ ghostpledge:'Dread',
 steelpledge:'Iron Wall'
 };
 
+var ENTOMON_TERRAINS=[
+'flood','tallgrass','highplateau','ferrocage','murkyvalley','dazzlingdome','marshlands','magneticstorm'];
+
+
 var PLEDGE_FIELD_EFFECTS={
 darkpledge:'Murk'
 };var
@@ -1481,7 +1485,7 @@ resetTurnsSinceMoved=function resetTurnsSinceMoved(){
 this.turnsSinceMoved=0;
 this.scene.updateAcceleration();
 };_proto3.
-changeWeather=function changeWeather(weatherName,poke,isUpkeep,ability){
+changeWeather=function changeWeather(weatherName,poke,isUpkeep,ability,from){
 var weather=toID(weatherName);
 if(!weather||weather==='none'){
 weather='';
@@ -1507,10 +1511,10 @@ this.weatherMinTimeLeft=this.gen<=5||isExtremeWeather?0:5;
 }else if(isExtremeWeather){
 this.weatherTimeLeft=0;
 this.weatherMinTimeLeft=0;
-}else if(weather==='toxicmist'){
+}else if(weather==='toxicmist'||weather==='midnight'){
 
-this.weatherTimeLeft=4;
-this.weatherMinTimeLeft=4;
+this.weatherTimeLeft=toID(from)==='movepoisonpledge'?4:5;
+this.weatherMinTimeLeft=0;
 }else{
 this.weatherTimeLeft=this.gen<=3?5:8;
 this.weatherMinTimeLeft=this.gen<=3?0:5;
@@ -3224,7 +3228,7 @@ var _ability3=Dex.getEffect(kwArgs.from);
 if(!_effect20.id||_effect20.id==='none'){
 kwArgs.from=this.weather;
 }
-this.changeWeather(_effect20.name,_poke35,!!kwArgs.upkeep,_ability3);
+this.changeWeather(_effect20.name,_poke35,!!kwArgs.upkeep,_ability3,kwArgs.from);
 this.log(args,kwArgs);
 break;
 }
@@ -3235,10 +3239,11 @@ var _fromeffect5=Dex.getEffect(kwArgs.from);
 this.activateAbility(_poke36,_fromeffect5);
 var _minTimeLeft=5;
 var _maxTimeLeft=0;
-if(_effect21.id.endsWith('terrain')){
+var isTerrain=function(id){return id.endsWith('terrain')||ENTOMON_TERRAINS.includes(id);};
+if(isTerrain(_effect21.id)){
 for(var i=this.pseudoWeather.length-1;i>=0;i--){
 var pwID=toID(this.pseudoWeather[i][0]);
-if(pwID.endsWith('terrain')){
+if(isTerrain(pwID)){
 this.pseudoWeather.splice(i,1);
 continue;
 }

@@ -9,7 +9,7 @@
  *
  * @author Guangcong Luo <guangcongluo@gmail.com>
  * @license MIT
- */var
+ */
 
 
 
@@ -31,6 +31,9 @@
 
 
 
+
+
+var ENTOMON_LEGAL_PAST_MOVES=['skydrop'];var
 
 DexSearch=function(){
 
@@ -1853,7 +1856,9 @@ if(
 {
 continue;
 }
-if(!((_this$formatType10=this.formatType)!=null&&_this$formatType10.includes('natdex'))&&move.isNonstandard==="Past"){
+
+var entomonLegal=this.format.includes('entomon')&&ENTOMON_LEGAL_PAST_MOVES.includes(moveid);
+if(!((_this$formatType10=this.formatType)!=null&&_this$formatType10.includes('natdex'))&&move.isNonstandard==="Past"&&!entomonLegal){
 continue;
 }
 if(
