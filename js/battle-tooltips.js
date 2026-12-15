@@ -2024,6 +2024,8 @@ return 1;
 }
 var hardcoreMode=this.battle.hardcoreMode;
 var inverse=this.battle.rules['Inverse Mod'];
+
+var warpZone=this.battle.hasPseudoWeather('Warp Zone');
 var targetTypes=target.getTypeList();
 var sourceAbility=source.effectiveAbility();
 
@@ -2186,6 +2188,9 @@ return factor;
 
 if(inverse){
 return 1/(factor*otherFactor);
+}
+if(warpZone){
+return factor*otherFactor===0?0:otherFactor/factor;
 }
 return factor*otherFactor;
 };_proto2.

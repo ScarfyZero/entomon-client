@@ -1322,7 +1322,9 @@ pokemonList.push(active);
 return pokemonList;
 };_proto3.
 
-ngasActive=function ngasActive(){for(var _i16=0,_this$getAllActive2=
+ngasActive=function ngasActive(){
+
+if(this.hasPseudoWeather('Wildlands'))return true;for(var _i16=0,_this$getAllActive2=
 this.getAllActive();_i16<_this$getAllActive2.length;_i16++){var active=_this$getAllActive2[_i16];
 if(active.ability==='Neutralizing Gas'&&!active.volatiles['gastroacid']){
 return true;

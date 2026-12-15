@@ -1323,6 +1323,8 @@ export class Battle {
 	}
 	// Used in Pokemon#effectiveAbility over abilityActive to prevent infinite recursion
 	ngasActive() {
+		// Entomon Wildlands domain: every ability is suppressed, like Neutralizing Gas
+		if (this.hasPseudoWeather('Wildlands')) return true;
 		for (const active of this.getAllActive()) {
 			if (active.ability === 'Neutralizing Gas' && !active.volatiles['gastroacid']) {
 				return true;

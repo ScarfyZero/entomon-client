@@ -2024,6 +2024,8 @@ export class BattleTooltips {
 		}
 		const hardcoreMode = this.battle.hardcoreMode;
 		const inverse = this.battle.rules['Inverse Mod'];
+		// Entomon Warp Zone domain: matchups are inverted, but immunities (airborne vs Terra) stay
+		const warpZone = this.battle.hasPseudoWeather('Warp Zone');
 		const targetTypes = target.getTypeList();
 		const sourceAbility = source.effectiveAbility();
 		// Mold Breaker doesn't ignore _everything_, but it sure ignores everything that affects effectiveness
@@ -2186,6 +2188,9 @@ export class BattleTooltips {
 		// Inverse Mod reverses effectiveness
 		if (inverse) {
 			return 1 / (factor * otherFactor);
+		}
+		if (warpZone) {
+			return factor * otherFactor === 0 ? 0 : otherFactor / factor;
 		}
 		return factor * otherFactor;
 	}
