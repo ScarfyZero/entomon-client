@@ -156,7 +156,7 @@ return valueString+this.comment.join('');
 var ENTOMON_REACHING_MOVES=[
 'gust','twister','thunder','hurricane','smackdown','thousandarrows','skyuppercut',
 'solarbeam','solarblade','weatherball','meteorbeam','dracometeor','blizzard','rockslide','iciclecrash',
-'gravapple','bleakwindstorm','wildboltstorm','sandsearstorm','springtidestorm',
+'gravapple','bleakwindstorm','wildboltstorm','sandsearstorm','springtidestorm','paleometeor',
 'fly','bounce','skyattack','dragonascent','skydrop','jumpstrike',
 'whirlwind','defog',
 'futuresight','doomdesire','counter','mirrorcoat'];
