@@ -560,6 +560,7 @@ var attacker=(_participants$=participants[0])==null?void 0:_participants$.sprite
 if(attacker!=null&&attacker.preparing){
 attacker.preparing=false;
 attacker.animRest(300,'linear');
+attacker.updateShadow();
 }
 };_proto.
 
@@ -584,7 +585,10 @@ var moveAnim=BattleMoveAnims[moveid];
 if(!moveAnim.prepareAnim)return;
 moveAnim.prepareAnim(this,[attacker.sprite,defender.sprite]);
 
-if(PokemonSprite.HIDING_PREPARE_MOVES.includes(moveid))attacker.sprite.preparing=true;
+if(PokemonSprite.HIDING_PREPARE_MOVES.includes(moveid)){
+attacker.sprite.preparing=true;
+attacker.sprite.updateShadow();
+}
 };_proto.
 
 updateGen=function updateGen(){var _this$battle$nearSide;
@@ -2054,6 +2058,9 @@ this.$el.animate(this.scene.posT({x:this.x,y:this.y,z:this.z},this.sp,transition
 }
 };_proto3.
 
+
+
+
 shadowLoc=function shadowLoc(){
 var sky=this.lift>=PokemonSprite.SKY_LIFT;
 var groundY=this.y-this.lift;
@@ -2062,7 +2069,7 @@ x:this.x,
 y:groundY-(this.sp.h/2+(this.sp.y||0))+8,
 z:this.z,
 scale:sky?0.6:0.95,
-opacity:sky?0.45:0.9
+opacity:this.preparing?0:sky?0.45:0.9
 };
 };_proto3.
 updateShadow=function updateShadow(instant){
@@ -2326,7 +2333,9 @@ for(var _id3 in pokemon.movestatuses)this.addEffect(_id3,true);
 };_proto3.
 animReset=function animReset(){
 if(!this.scene.animating)return;
+var wasPreparing=this.preparing;
 this.preparing=false;
+if(wasPreparing)this.updateShadow();
 if(this.$sub){
 this.isSubActive=true;
 this.$el.stop(true,false);

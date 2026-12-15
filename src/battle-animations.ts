@@ -560,6 +560,7 @@ export class BattleScene implements BattleSceneStub {
 		if (attacker?.preparing) {
 			attacker.preparing = false;
 			attacker.animRest(300, 'linear');
+			attacker.updateShadow(); // back on the field: its shadow comes back
 		}
 	}
 
@@ -584,7 +585,10 @@ export class BattleScene implements BattleSceneStub {
 		if (!moveAnim.prepareAnim) return;
 		moveAnim.prepareAnim(this, [attacker.sprite, defender.sprite]);
 		// Entomon raised sprites: the sprite is off in the sky or underground until the attack lands
-		if (PokemonSprite.HIDING_PREPARE_MOVES.includes(moveid)) attacker.sprite.preparing = true;
+		if (PokemonSprite.HIDING_PREPARE_MOVES.includes(moveid)) {
+			attacker.sprite.preparing = true;
+			attacker.sprite.updateShadow(); // off-screen (semi-invulnerable): no shadow until it comes back
+		}
 	}
 
 	updateGen() {
@@ -2053,7 +2057,10 @@ export class PokemonSprite extends Sprite {
 			this.$el.animate(this.scene.posT({ x: this.x, y: this.y, z: this.z }, this.sp, transition, this), time);
 		}
 	}
-	/** Where the shadow sits: on the ground under the sprite's feet; smaller and fainter up high */
+	/**
+	 * Where the shadow sits: on the ground under the sprite's feet; smaller and fainter up high.
+	 * Hidden while the sprite is off-screen in a semi-invulnerable turn (Fly, Bounce, Dig...).
+	 */
 	shadowLoc(): ScenePos {
 		const sky = this.lift >= PokemonSprite.SKY_LIFT;
 		const groundY = this.y - this.lift;
@@ -2062,7 +2069,7 @@ export class PokemonSprite extends Sprite {
 			y: groundY - (this.sp.h / 2 + (this.sp.y || 0)) + 8,
 			z: this.z,
 			scale: sky ? 0.6 : 0.95,
-			opacity: sky ? 0.45 : 0.9,
+			opacity: this.preparing ? 0 : sky ? 0.45 : 0.9,
 		};
 	}
 	updateShadow(instant?: boolean) {
@@ -2326,7 +2333,9 @@ export class PokemonSprite extends Sprite {
 	}
 	animReset() {
 		if (!this.scene.animating) return;
+		const wasPreparing = this.preparing;
 		this.preparing = false;
+		if (wasPreparing) this.updateShadow(); // a two-turn move ended without its attack: the shadow comes back
 		if (this.$sub) {
 			this.isSubActive = true;
 			this.$el.stop(true, false);
