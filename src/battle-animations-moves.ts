@@ -38741,3 +38741,5 @@ BattleMoveAnims['hydrosteam'] = { anim: BattleMoveAnims['steameruption'].anim };
 BattleMoveAnims['psyblade'] = { anim: BattleMoveAnims['psychocut'].anim };
 BattleMoveAnims['polarflare'] = { anim: BattleMoveAnims['torchsong'].anim };
 BattleMoveAnims['scarfyblast'] = { anim: BattleMoveAnims['focusblast'].anim };
+// Entomon: Pyre Blast (Blistillery) uses Inferno Overdrive, the Fire Z-move, so it reads as a big special attack
+BattleMoveAnims['pyreblast'] = { anim: BattleMoveAnims['infernooverdrive'].anim };

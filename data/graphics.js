@@ -45106,4 +45106,6 @@ BattleMoveAnims['psyblade']={anim:BattleMoveAnims['psychocut'].anim};
 BattleMoveAnims['polarflare']={anim:BattleMoveAnims['torchsong'].anim};
 BattleMoveAnims['scarfyblast']={anim:BattleMoveAnims['focusblast'].anim};
 
+BattleMoveAnims['pyreblast']={anim:BattleMoveAnims['infernooverdrive'].anim};
+
 //# sourceMappingURL=graphics.js.map
