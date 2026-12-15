@@ -756,7 +756,7 @@ export class Side {
 			// Entomon Pledge combo effects are renewed (4 turns again) when used again
 			if (condition in PLEDGE_SIDE_EFFECTS) this.sideConditions[condition][2] = 4;
 			// Entomon: Aerial Unite renews a Tailwind that's already up (a silent -sidestart)
-			if (condition === 'tailwind') this.sideConditions[condition][2] = persist ? 6 : 4;
+			if (condition === 'tailwind') this.sideConditions[condition][2] = persist ? 4 + this.battle.persistentTurns() : 4;
 			this.battle.scene.addSideCondition(this.n, condition);
 			return;
 		}
@@ -778,7 +778,7 @@ export class Side {
 			this.sideConditions[condition] = [effect.name, 1, 5, 0];
 			break;
 		case 'tailwind':
-			this.sideConditions[condition] = [effect.name, 1, this.battle.gen >= 5 ? persist ? 6 : 4 : persist ? 5 : 3, 0];
+			this.sideConditions[condition] = [effect.name, 1, (this.battle.gen >= 5 ? 4 : 3) + (persist ? this.battle.persistentTurns() : 0), 0];
 			break;
 		case 'luckychant':
 			this.sideConditions[condition] = [effect.name, 1, 5, 0];
@@ -1320,6 +1320,10 @@ export class Battle {
 			}
 		}
 		return pokemonList;
+	}
+	/** Persistent's extra turns: 3 in Entomon formats (terrains, Tailwind, Trick Room), 2 for the CAP ability elsewhere */
+	persistentTurns() {
+		return this.format.isEntomon ? 3 : 2;
 	}
 	// Used in Pokemon#effectiveAbility over abilityActive to prevent infinite recursion
 	ngasActive() {
@@ -3248,7 +3252,11 @@ export class Battle {
 				}
 				if (this.gen > 6) maxTimeLeft = 8;
 			}
-			if (kwArgs.persistent) minTimeLeft += 2;
+			if (kwArgs.persistent) {
+				// Entomon: Persistent also extends terrains, so the Terrain Extender maximum moves up too
+				minTimeLeft += this.persistentTurns();
+				if (maxTimeLeft && this.format.isEntomon) maxTimeLeft += this.persistentTurns();
+			}
 			const pwName = effect.name;
 			if (effect.id === 'skyarena') {
 				// Entomon Sky Arena: no set duration (it ends when no Entomon is up high)

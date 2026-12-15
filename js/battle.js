@@ -756,7 +756,7 @@ this.sideConditions[condition][1]++;
 
 if(condition in PLEDGE_SIDE_EFFECTS)this.sideConditions[condition][2]=4;
 
-if(condition==='tailwind')this.sideConditions[condition][2]=persist?6:4;
+if(condition==='tailwind')this.sideConditions[condition][2]=persist?4+this.battle.persistentTurns():4;
 this.battle.scene.addSideCondition(this.n,condition);
 return;
 }
@@ -778,7 +778,7 @@ case'mist':
 this.sideConditions[condition]=[effect.name,1,5,0];
 break;
 case'tailwind':
-this.sideConditions[condition]=[effect.name,1,this.battle.gen>=5?persist?6:4:persist?5:3,0];
+this.sideConditions[condition]=[effect.name,1,(this.battle.gen>=5?4:3)+(persist?this.battle.persistentTurns():0),0];
 break;
 case'luckychant':
 this.sideConditions[condition]=[effect.name,1,5,0];
@@ -1320,6 +1320,10 @@ pokemonList.push(active);
 }
 }
 return pokemonList;
+};_proto3.
+
+persistentTurns=function persistentTurns(){
+return this.format.isEntomon?3:2;
 };_proto3.
 
 ngasActive=function ngasActive(){
@@ -3248,7 +3252,11 @@ continue;
 }
 if(this.gen>6)_maxTimeLeft=8;
 }
-if(kwArgs.persistent)_minTimeLeft+=2;
+if(kwArgs.persistent){
+
+_minTimeLeft+=this.persistentTurns();
+if(_maxTimeLeft&&this.format.isEntomon)_maxTimeLeft+=this.persistentTurns();
+}
 var pwName=_effect21.name;
 if(_effect21.id==='skyarena'){
 
