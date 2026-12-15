@@ -509,10 +509,53 @@ export const Dex = new class implements ModdedDex {
 		return species.exists !== false && species.num >= 20000;
 	}
 
-	/** ` class="..."` for a sprite <img>: pixelated and/or mirrored */
-	spriteClass(sp: SpriteData) {
-		const classes = [sp.pixelated ? 'pixelated' : '', sp.mirrored ? 'mirrored' : ''].filter(Boolean);
-		return classes.length ? ` class="${classes.join(' ')}"` : '';
+	/** File name (without .png) of the placeholder used when an Entomon has no sprite or icon file yet */
+	readonly ENTOMON_PLACEHOLDER = 'entomon-placeholder';
+	/** Entomon sprite/icon URLs found missing (they failed to load): the placeholder is used instead */
+	entomonMissing: { [url: string]: true } = {};
+	entomonChecked: { [url: string]: true } = {};
+
+	/**
+	 * URL of an Entomon's sprite (`dir` gen5) or icon (`dir` entomonicons), or of the placeholder if
+	 * that file is missing. The first time a URL is asked for, the browser test-loads it; if it fails,
+	 * later calls get the placeholder, and anything already drawn with it is switched over.
+	 */
+	entomonAsset(dir: 'gen5' | 'entomonicons', id: string) {
+		const url = `${this.entomonPrefix}sprites/${dir}/${id}.png`;
+		const placeholder = `${this.entomonPrefix}sprites/${dir}/${this.ENTOMON_PLACEHOLDER}.png`;
+		if (this.entomonMissing[url]) return placeholder;
+		if (!this.entomonChecked[url] && typeof Image !== 'undefined' && window.document) {
+			this.entomonChecked[url] = true;
+			const probe = new Image();
+			probe.onerror = () => {
+				this.entomonMissing[url] = true;
+				if (typeof $ === 'undefined') return;
+				// sprites (<img>) and icons / Teambuilder sprites (background images) already on the page
+				$('img').each((i, el) => {
+					if (el.getAttribute('src') === url) el.setAttribute('src', placeholder);
+				});
+				$('[style]').each((i, el) => {
+					const style = el.getAttribute('style') || '';
+					if (style.includes(url)) el.setAttribute('style', style.split(url).join(placeholder));
+				});
+			};
+			probe.src = url;
+		}
+		return url;
+	}
+
+	/**
+	 * Attributes for a sprite <img>: ` class="..."` (pixelated, mirrored), and for an Entomon sprite an
+	 * `onerror` that shows the placeholder if the file is missing.
+	 */
+	spriteAttrs(sp: SpriteData, pixelated = true) {
+		const classes = [pixelated && sp.pixelated ? 'pixelated' : '', sp.mirrored ? 'mirrored' : ''].filter(Boolean);
+		let attrs = classes.length ? ` class="${classes.join(' ')}"` : '';
+		if (sp.url?.startsWith(`${this.entomonPrefix}sprites/gen5/`)) {
+			const placeholder = `${this.entomonPrefix}sprites/gen5/${this.ENTOMON_PLACEHOLDER}.png`;
+			attrs += ` onerror="this.onerror=null;this.src='${placeholder.replace(/'/g, '%27').replace(/"/g, '%22')}'"`;
+		}
+		return attrs;
 	}
 
 	loadedSpriteData = { xy: 1, bw: 0 };
@@ -982,7 +1025,7 @@ export const Dex = new class implements ModdedDex {
 			mirrored: false,
 		};
 		if (this.isEntomonSpecies(species)) {
-			spriteData.url = `${Dex.entomonPrefix}sprites/gen5/${species.id}.png`;
+			spriteData.url = Dex.entomonAsset('gen5', species.id);
 			spriteData.isFrontSprite = isFront;
 			spriteData.mirrored = !isFront;
 			spriteData.gen = 5;
@@ -1190,7 +1233,7 @@ export const Dex = new class implements ModdedDex {
 			`;opacity:.3;filter:grayscale(100%) brightness(.5)` : ``);
 		const iconSpecies = this.species.get(id);
 		if (this.isEntomonSpecies(iconSpecies)) {
-			return `background:transparent url(${Dex.entomonPrefix}sprites/entomonicons/${iconSpecies.id}.png) no-repeat scroll 0px 0px${fainted}`;
+			return `background:transparent url(${Dex.entomonAsset('entomonicons', iconSpecies.id)}) no-repeat scroll 0px 0px${fainted}`;
 		}
 		let num = this.getPokemonIconNum(id, pokemon?.gender === 'F', facingLeft);
 
@@ -1214,7 +1257,11 @@ export const Dex = new class implements ModdedDex {
 		}
 		if (species.exists === false) return { spriteDir: 'sprites/gen5', spriteid: '0', x: 10, y: 5, pixelated: true };
 		if (this.isEntomonSpecies(species)) {
-			return { spriteDir: 'sprites/gen5', spriteid: species.id, x: 10, y: 5, pixelated: true, prefix: Dex.entomonPrefix };
+			const missing = Dex.entomonAsset('gen5', species.id).endsWith(`/${Dex.ENTOMON_PLACEHOLDER}.png`);
+			return {
+				spriteDir: 'sprites/gen5', spriteid: missing ? Dex.ENTOMON_PLACEHOLDER : species.id,
+				x: 10, y: 5, pixelated: true, prefix: Dex.entomonPrefix,
+			};
 		}
 		if (Dex.afdMode) {
 			return {

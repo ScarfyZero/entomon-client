@@ -278,7 +278,7 @@ transition,after,additionalCss)
 {
 if(typeof effect==='string')effect=BattleEffects[effect];
 
-var $effect=$("<img src=\""+effect.url+"\" style=\"display:block;position:absolute\""+(effect.mirrored?' class="mirrored"':'')+" />");
+var $effect=$("<img src=\""+effect.url+"\" style=\"display:block;position:absolute\""+Dex.spriteAttrs(effect,false)+" />");
 this.$fx.append($effect);
 if(additionalCss)$effect.css(additionalCss);
 $effect=this.$fx.children().last();
@@ -910,7 +910,7 @@ if(textBuf)textBuf+=' / ';
 textBuf+=pokemon.speciesForme;
 var url=spriteData.url;
 
-buf+="<img src=\""+url+"\""+(spriteData.mirrored?' class="mirrored"':'')+" width=\""+spriteData.w+"\" height=\""+spriteData.h+"\" style=\"position:absolute;top:"+Math.floor(y-spriteData.h/2)+"px;left:"+Math.floor(x-spriteData.w/2)+"px\" />";
+buf+="<img src=\""+url+"\""+Dex.spriteAttrs(spriteData,false)+" width=\""+spriteData.w+"\" height=\""+spriteData.h+"\" style=\"position:absolute;top:"+Math.floor(y-spriteData.h/2)+"px;left:"+Math.floor(x-spriteData.w/2)+"px\" />";
 buf2+="<div style=\"position:absolute;top:"+(y+45)+"px;left:"+(x-40)+"px;width:80px;font-size:10px;text-align:center;color:#FFF;\">";
 var gender=pokemon.gender;
 if(gender==='M'||gender==='F'){
@@ -1786,7 +1786,7 @@ var sp=null;
 if(spriteData){
 sp=spriteData;
 var rawHTML=sp.rawHTML||"<img src=\""+
-sp.url+"\" style=\"display:none;position:absolute\""+Dex.spriteClass(sp)+" />";
+sp.url+"\" style=\"display:none;position:absolute\""+Dex.spriteAttrs(sp)+" />";
 this.$el=$(rawHTML);
 }else{
 sp={
@@ -2296,7 +2296,7 @@ this.oldsp=null;
 if(this.$el){
 this.$el.stop(true,false);
 this.$el.remove();
-var $newEl=$("<img src=\""+this.sp.url+"\" style=\"display:none;position:absolute\""+Dex.spriteClass(this.sp)+" />");
+var $newEl=$("<img src=\""+this.sp.url+"\" style=\"display:none;position:absolute\""+Dex.spriteAttrs(this.sp)+" />");
 this.$el=$newEl;
 }
 
@@ -2745,7 +2745,7 @@ doCry=true;
 }
 }
 
-var $newEl=$('<img src="'+sp.url+'" style="display:block;opacity:0;position:absolute"'+Dex.spriteClass(sp)+' />');
+var $newEl=$('<img src="'+sp.url+'" style="display:block;opacity:0;position:absolute"'+Dex.spriteAttrs(sp)+' />');
 $newEl.css(this.scene.pos({
 x:this.x,
 y:this.y,
