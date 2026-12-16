@@ -16,7 +16,7 @@
 		Poison: "Toxic: each foe gains a poison stack",
 		Ground: "Terra: a layer of Spikes on the foe's side",
 		Flying: "Aerial: Tailwind on your side for 4 turns (renewed if already up)",
-		Psychic: "Mental: both Entomon Sp. Atk +1",
+		Psychic: "Mental: both Entomon Sp. Atk +1 (Psystack instead: Instructs its partner at the end of the turn, needs a partner)",
 		Bug: "Geno: clears every stat change on the field first",
 		Dragon: "Beast: each foe Attack -1",
 		Ghost: "Phantom: each foe Sp. Atk -1",
