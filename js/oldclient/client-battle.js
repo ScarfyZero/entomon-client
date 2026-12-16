@@ -10,7 +10,7 @@
 		Fire: "Pyre: harsh sunlight for 5 turns (renewed if already up)",
 		Water: "Aquatic: both Entomon Sp. Def +1",
 		Grass: "Flora: heals your team 25% (33% with two Flora)",
-		Electric: "Radiant: both Entomon Speed +1",
+		Electric: "Radiant: both Entomon Speed +1 (Poliant with Dreamwork instead: becomes Colonia if Centiwrap, Poliant, Pwrath, Puancher and Psyquid are all on its team and none has fainted)",
 		Ice: "Cryo: each foe Speed -1",
 		Fighting: "Martial: both Entomon Attack +1",
 		Poison: "Toxic: each foe gains a poison stack",
