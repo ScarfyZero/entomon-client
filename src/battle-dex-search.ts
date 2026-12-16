@@ -1078,7 +1078,10 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 	/** Entomon formats (Entomon Singles, Doubles, Sandbox) only allow Entomon (dex 20000+): real Pokemon are hidden */
 	override isHidden(id: ID) {
 		if (!this.format.includes('entomon')) return false;
-		return !((BattlePokedex[id]?.num || 0) >= 20000);
+		const isEntomon = (BattlePokedex[id]?.num || 0) >= 20000;
+		// Entomon battle-only formes (Colonia, Ursagrade-Minor, Mightino-Hero-Swarm, the Creabee cards, Hamallot-Shattered)
+		// can't be picked: the validator refuses them
+		return !isEntomon || !!BattlePokedex[id].battleOnly;
 	}
 	getDefaultResults(): SearchRow[] {
 		const genHeader = (num: string) => TL`Generation ${num}`;

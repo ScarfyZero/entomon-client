@@ -1394,18 +1394,24 @@ export class BattleTextParser {
 			let template = this.template('damage', kwArgs.from, 'NODEFAULT');
 			const line1 = this.maybeAbility(kwArgs.from, kwArgs.of || pokemon);
 			const id = BattleTextParser.effectId(kwArgs.from);
+			/** "(X lost N% of its health!)", from the percentage src/battle.ts puts in args[3] */
+			const percentageLine = () => {
+				const message = this.render(this.template('damagePercentage'), {
+					POKEMON: this.pokemon(pokemon), PERCENTAGE: percentage.replace(/%(\|\|)?$/, '$1'),
+				});
+				// move % sign inside <abbr>
+				return message.replace(/\|\|([%％])/, '$1||');
+			};
 			if (template) {
-				return line1 + this.render(template, { POKEMON: this.pokemon(pokemon) });
+				const line = line1 + this.render(template, { POKEMON: this.pokemon(pokemon) });
+				// Entomon: Interdimensional Travel's crushing line is followed by the percentage lost (src/battle.ts sets it)
+				if (id === 'interdimensionaltravel' && percentage) return line + '\n' + percentageLine();
+				return line;
 			}
 
 			if (!kwArgs.from) {
-				template = this.template(percentage ? 'damagePercentage' : 'damage');
-				percentage = percentage ? percentage.replace(/%(\|\|)?$/, '$1') : '';
-				const message = this.render(template, {
-					POKEMON: this.pokemon(pokemon), PERCENTAGE: percentage,
-				});
-				// move % sign inside <abbr>
-				return line1 + message.replace(/\|\|([%％])/, '$1||');
+				if (percentage) return line1 + percentageLine();
+				return line1 + this.render(this.template('damage'), { POKEMON: this.pokemon(pokemon) });
 			}
 			if (kwArgs.from.startsWith('item:')) {
 				template = this.template(kwArgs.of ? 'damageFromPokemon' : 'damageFromItem');

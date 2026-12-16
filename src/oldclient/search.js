@@ -318,7 +318,8 @@
 
 		// name
 		var name = pokemon.name;
-		var tagStart = (pokemon.forme ? name.length - pokemon.forme.length - 1 : 0);
+		// Entomon: a forme whose name isn't "Base-Forme" (Colonia) is shown whole
+		var tagStart = (pokemon.forme && name.slice(-pokemon.forme.length - 1) === '-' + pokemon.forme ? name.length - pokemon.forme.length - 1 : 0);
 		if (tagStart) name = name.substr(0, tagStart);
 		if (matchLength) {
 			name = name.substr(0, matchStart) + '<b>' + name.substr(matchStart, matchLength) + '</b>' + name.substr(matchStart + matchLength);
@@ -422,7 +423,8 @@
 
 		// name
 		var name = pokemon.name;
-		var tagStart = (pokemon.forme ? name.length - pokemon.forme.length - 1 : 0);
+		// Entomon: a forme whose name isn't "Base-Forme" (Colonia) is shown whole
+		var tagStart = (pokemon.forme && name.slice(-pokemon.forme.length - 1) === '-' + pokemon.forme ? name.length - pokemon.forme.length - 1 : 0);
 		if (tagStart) name = name.substr(0, tagStart) + '<small>' + pokemon.name.substr(tagStart) + '</small>';
 		buf += '<span class="col shortpokemonnamecol">' + name + '</span> ';
 

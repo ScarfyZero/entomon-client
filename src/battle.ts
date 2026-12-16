@@ -1837,9 +1837,23 @@ export class Battle {
 			let damage = poke.healthParse(args[2], true);
 			if (damage === null) break;
 			let range = poke.getDamageRange(damage);
+			const damageInfo = () => {
+				let damageinfo = '' + Pokemon.getFormattedRange(range, damage![1] === 100 ? 0 : 1, '–');
+				if (damage![1] !== 100) {
+					let hover = `${(damage![0] < 0) ? '−' : ''}${Math.abs(damage![0])}/${damage![1]}`;
+					if (damage![1] === 48) { // this is a hack
+						hover += ' pixels';
+					}
+					// battle-log will convert this into <abbr>
+					damageinfo = '||' + hover + '||' + damageinfo + '||';
+				}
+				return damageinfo;
+			};
 
 			if (kwArgs.from) {
 				let effect = Dex.getEffect(kwArgs.from);
+				// Entomon: Interdimensional Travel's chip says the percentage lost (battle-text-parser.ts)
+				if (effect.id === 'interdimensionaltravel') args[3] = damageInfo();
 				let ofpoke = this.getPokemon(kwArgs.of);
 				this.activateAbility(ofpoke, effect);
 				if (effect.effectType === 'Item') {
@@ -1876,16 +1890,7 @@ export class Battle {
 				if (this.dex.moves.get(this.lastMove).category !== 'Status') {
 					poke.timesAttacked++;
 				}
-				let damageinfo = '' + Pokemon.getFormattedRange(range, damage[1] === 100 ? 0 : 1, '\u2013');
-				if (damage[1] !== 100) {
-					let hover = `${(damage[0] < 0) ? '\u2212' : ''}${Math.abs(damage[0])}/${damage[1]}`;
-					if (damage[1] === 48) { // this is a hack
-						hover += ' pixels';
-					}
-					// battle-log will convert this into <abbr>
-					damageinfo = '||' + hover + '||' + damageinfo + '||';
-				}
-				args[3] = damageinfo;
+				args[3] = damageInfo();
 			}
 			this.scene.damageAnim(poke, Pokemon.getFormattedRange(range, 0, ' to '));
 			this.log(args, kwArgs);

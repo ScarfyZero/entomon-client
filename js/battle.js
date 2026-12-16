@@ -1837,9 +1837,23 @@ var poke=this.getPokemon(args[1]);
 var damage=poke.healthParse(args[2],true);
 if(damage===null)break;
 var range=poke.getDamageRange(damage);
+var damageInfo=function(){
+var damageinfo=''+Pokemon.getFormattedRange(range,damage[1]===100?0:1,'–');
+if(damage[1]!==100){
+var hover=""+(damage[0]<0?'−':'')+Math.abs(damage[0])+"/"+damage[1];
+if(damage[1]===48){
+hover+=' pixels';
+}
+
+damageinfo='||'+hover+'||'+damageinfo+'||';
+}
+return damageinfo;
+};
 
 if(kwArgs.from){
 var effect=Dex.getEffect(kwArgs.from);
+
+if(effect.id==='interdimensionaltravel')args[3]=damageInfo();
 var ofpoke=this.getPokemon(kwArgs.of);
 this.activateAbility(ofpoke,effect);
 if(effect.effectType==='Item'){
@@ -1876,16 +1890,7 @@ break;
 if(this.dex.moves.get(this.lastMove).category!=='Status'){
 poke.timesAttacked++;
 }
-var damageinfo=''+Pokemon.getFormattedRange(range,damage[1]===100?0:1,"\u2013");
-if(damage[1]!==100){
-var hover=""+(damage[0]<0?"\u2212":'')+Math.abs(damage[0])+"/"+damage[1];
-if(damage[1]===48){
-hover+=' pixels';
-}
-
-damageinfo='||'+hover+'||'+damageinfo+'||';
-}
-args[3]=damageinfo;
+args[3]=damageInfo();
 }
 this.scene.damageAnim(poke,Pokemon.getFormattedRange(range,0,' to '));
 this.log(args,kwArgs);

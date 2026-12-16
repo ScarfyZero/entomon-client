@@ -1078,7 +1078,10 @@ return BattlePokedex;
 
 isHidden=function isHidden(id){var _BattlePokedex$id;
 if(!this.format.includes('entomon'))return false;
-return!((((_BattlePokedex$id=BattlePokedex[id])==null?void 0:_BattlePokedex$id.num)||0)>=20000);
+var isEntomon=(((_BattlePokedex$id=BattlePokedex[id])==null?void 0:_BattlePokedex$id.num)||0)>=20000;
+
+
+return!isEntomon||!!BattlePokedex[id].battleOnly;
 };_proto3.
 getDefaultResults=function getDefaultResults(){
 var genHeader=function(num){return TL(["Generation ",""],num);};

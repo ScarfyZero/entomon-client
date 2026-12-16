@@ -26,7 +26,8 @@
 		Fairy: "Mystic: cures your whole team's status and removes hazards from both sides"
 	};
 	var UNITE_RULES = "Unite: once per battle. In Doubles your partner joins. Each Entomon's primary type adds an effect " +
-		"that applies to both of your Entomon. Stat changes stack; field and side effects happen once.";
+		"that applies to both of your Entomon. Stat changes stack; field and side effects happen once. " +
+		"An Entomon away in another dimension (Interdimensional Travel) can't Unite or join one.";
 
 	var BattleRoom = this.BattleRoom = ConsoleRoom.extend({
 		type: 'battle',
@@ -784,7 +785,16 @@
 					var uniteMon = this.battle.myPokemon && this.battle.myPokemon[pos];
 					var uniteType = uniteMon ? this.battle.dex.species.get(uniteMon.speciesForme).types[0] : '';
 					var uniteTitle = UNITE_RULES + "\n" + (UNITE_DESCRIPTIONS[uniteType] || "");
-					checkboxes.push('<label class="megaevo" title="' + BattleLog.escapeHTML(uniteTitle) + '"><input type="checkbox" name="terastallize" />&nbsp;Unite</label>');
+					// once per battle: in Doubles, once your first Entomon has picked Unite this turn, the second can't
+					var uniteTaken = _.some(this.choice && this.choice.choices, function (choice) {
+						return / terastallize\b/.test(choice || '');
+					});
+					if (uniteTaken) {
+						uniteTitle = "Your other Entomon is already using Unite this turn (once per battle).";
+						checkboxes.push('<label class="megaevo" title="' + BattleLog.escapeHTML(uniteTitle) + '" style="opacity:0.5"><input type="checkbox" name="terastallize" disabled />&nbsp;Unite</label>');
+					} else {
+						checkboxes.push('<label class="megaevo" title="' + BattleLog.escapeHTML(uniteTitle) + '"><input type="checkbox" name="terastallize" />&nbsp;Unite</label>');
+					}
 				}
 				if (checkboxes.length) {
 					moveMenu += '<div class="megaevo-box">' + checkboxes.join('') + '</div>';
