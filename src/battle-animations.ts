@@ -1908,6 +1908,9 @@ export class PokemonSprite extends Sprite {
 		crushlock: ['Crush Lock', 'bad'], // Entomon (Librant)
 		interdimensionaltravel: ['Vanished', 'neutral'], // Entomon (Catastroacnid): away in another dimension
 		fatalinfestation: ['Fatal Infestation', 'bad'], // Entomon (Chupire's Lovely Parasite)
+		crashcourse3: ['Crash in 3 turns', 'neutral'], // Entomon (Rolimpact's Crash Course countdown)
+		crashcourse2: ['Crash in 2 turns', 'neutral'],
+		crashcourse1: ['Crashing this turn', 'neutral'],
 		tarshot: ['Tar Shot', 'bad'],
 		saltcure: ['Salt Cure', 'bad'],
 		syrupbomb: ['Syrupy', 'bad'],
