@@ -38745,3 +38745,6 @@ BattleMoveAnims['scarfyblast'] = { anim: BattleMoveAnims['focusblast'].anim };
 BattleMoveAnims['pyreblast'] = { anim: BattleMoveAnims['infernooverdrive'].anim };
 // Entomon: Radiant Burst (Tyramperage) uses Gigavolt Havoc, the Electric Z-move: a big electric blast
 BattleMoveAnims['radiantburst'] = { anim: BattleMoveAnims['gigavolthavoc'].anim };
+// Entomon: Heel Kick (Crossmaw) and Just Fist (AxeMaw)
+BattleMoveAnims['heelkick'] = { anim: BattleMoveAnims['highjumpkick'].anim };
+BattleMoveAnims['justfist'] = { anim: BattleMoveAnims['dynamicpunch'].anim };

@@ -45110,4 +45110,7 @@ BattleMoveAnims['pyreblast']={anim:BattleMoveAnims['infernooverdrive'].anim};
 
 BattleMoveAnims['radiantburst']={anim:BattleMoveAnims['gigavolthavoc'].anim};
 
+BattleMoveAnims['heelkick']={anim:BattleMoveAnims['highjumpkick'].anim};
+BattleMoveAnims['justfist']={anim:BattleMoveAnims['dynamicpunch'].anim};
+
 //# sourceMappingURL=graphics.js.map

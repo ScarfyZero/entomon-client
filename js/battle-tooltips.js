@@ -2121,6 +2121,11 @@ factor=0;
 }
 }else if(move.id==='freezedry'&&targetType==='Water'){
 factor*=2;
+}else if(move.id==='heelkick'&&targetType==='Fighting'){
+
+factor*=2;
+}else if(move.id==='justfist'&&targetType==='Dark'){
+factor*=2;
 }else{var _ref6,_tType$damageTaken5;
 factor*=(_ref6=[1,2,0.5,0][((_tType$damageTaken5=tType.damageTaken)==null?void 0:_tType$damageTaken5[attackType])||0])!=null?_ref6:1;
 }

@@ -2121,6 +2121,11 @@ export class BattleTooltips {
 				}
 			} else if (move.id === 'freezedry' && targetType === 'Water') {
 				factor *= 2;
+			} else if (move.id === 'heelkick' && targetType === 'Fighting') {
+				// Entomon: Heel Kick is super effective on Martial, Just Fist on Abyssal (like Freeze-Dry)
+				factor *= 2;
+			} else if (move.id === 'justfist' && targetType === 'Dark') {
+				factor *= 2;
 			} else {
 				factor *= [1, 2, 0.5, 0][tType.damageTaken?.[attackType] || 0] ?? 1;
 			}

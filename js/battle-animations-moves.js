@@ -38745,4 +38745,7 @@ BattleMoveAnims['scarfyblast']={anim:BattleMoveAnims['focusblast'].anim};
 BattleMoveAnims['pyreblast']={anim:BattleMoveAnims['infernooverdrive'].anim};
 
 BattleMoveAnims['radiantburst']={anim:BattleMoveAnims['gigavolthavoc'].anim};
+
+BattleMoveAnims['heelkick']={anim:BattleMoveAnims['highjumpkick'].anim};
+BattleMoveAnims['justfist']={anim:BattleMoveAnims['dynamicpunch'].anim};
 //# sourceMappingURL=battle-animations-moves.js.map
