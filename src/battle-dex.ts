@@ -448,6 +448,8 @@ export interface SpriteData {
 	shiny?: boolean;
 	/** draw the image flipped horizontally (an Entomon's back view is its front sprite, mirrored) */
 	mirrored?: boolean;
+	/** an Entomon shiny or type-variant sprite: the sprite to show instead if its file is missing */
+	fallbackUrl?: string;
 }
 
 export interface TeambuilderSpriteData {
@@ -516,13 +518,15 @@ export const Dex = new class implements ModdedDex {
 	entomonChecked: { [url: string]: true } = {};
 
 	/**
-	 * URL of an Entomon's sprite (`dir` gen5) or icon (`dir` entomonicons), or of the placeholder if
-	 * that file is missing. The first time a URL is asked for, the browser test-loads it; if it fails,
-	 * later calls get the placeholder, and anything already drawn with it is switched over.
+	 * URL of an Entomon's sprite (`dir` gen5), shiny sprite (gen5-shiny), type-variant sprite (gen5-variants)
+	 * or icon (entomonicons), or of `fallback` if that file is missing (default: the placeholder; a shiny or
+	 * variant sprite falls back to the sprite it replaces). The first time a URL is asked for, the browser
+	 * test-loads it; if it fails, later calls get the fallback, and anything already drawn with it is switched over.
 	 */
-	entomonAsset(dir: 'gen5' | 'entomonicons', id: string) {
+	entomonAsset(dir: 'gen5' | 'gen5-shiny' | 'gen5-variants' | 'entomonicons', id: string, fallback?: string) {
 		const url = `${this.entomonPrefix}sprites/${dir}/${id}.png`;
-		const placeholder = `${this.entomonPrefix}sprites/${dir}/${this.ENTOMON_PLACEHOLDER}.png`;
+		const placeholder = fallback ||
+			`${this.entomonPrefix}sprites/${dir === 'entomonicons' ? dir : 'gen5'}/${this.ENTOMON_PLACEHOLDER}.png`;
 		if (this.entomonMissing[url]) return placeholder;
 		if (!this.entomonChecked[url] && typeof Image !== 'undefined' && window.document) {
 			this.entomonChecked[url] = true;
@@ -545,14 +549,32 @@ export const Dex = new class implements ModdedDex {
 	}
 
 	/**
+	 * Entomon whose sprite changes with their type (a type change: Pigmantle's Color Change, Archrant's Mimicry):
+	 * species id -> internal type -> sprites/gen5-variants/<id>-<suffix>.png. Any other type keeps the base sprite.
+	 * A two-type change (Archrant in Marshlands, Aquatic/Flora) uses its first type.
+	 */
+	readonly ENTOMON_TYPE_VARIANTS: { [speciesid: string]: { [type: string]: string } } = {
+		pigmantle: { Fire: 'pyre', Water: 'aquatic', Poison: 'toxic' },
+		archrant: { Grass: 'flora', Water: 'aquatic' },
+	};
+	/** The type-variant suffix for this Pokemon's current sprite ('pyre'...), or '' for its usual sprite */
+	entomonTypeVariant(speciesid: string, pokemon: Pokemon | null) {
+		const variants = this.ENTOMON_TYPE_VARIANTS[speciesid];
+		const typechange = pokemon?.volatiles.typechange?.[1];
+		if (!variants || !typechange || pokemon?.volatiles.transform) return '';
+		return variants[String(typechange).split('/')[0]] || '';
+	}
+
+	/**
 	 * Attributes for a sprite <img>: ` class="..."` (pixelated, mirrored), and for an Entomon sprite an
-	 * `onerror` that shows the placeholder if the file is missing.
+	 * `onerror` that shows the placeholder (or, for a shiny or variant sprite, the sprite it replaces) if the
+	 * file is missing.
 	 */
 	spriteAttrs(sp: SpriteData, pixelated = true) {
 		const classes = [pixelated && sp.pixelated ? 'pixelated' : '', sp.mirrored ? 'mirrored' : ''].filter(Boolean);
 		let attrs = classes.length ? ` class="${classes.join(' ')}"` : '';
-		if (sp.url?.startsWith(`${this.entomonPrefix}sprites/gen5/`)) {
-			const placeholder = `${this.entomonPrefix}sprites/gen5/${this.ENTOMON_PLACEHOLDER}.png`;
+		if (sp.url?.startsWith(`${this.entomonPrefix}sprites/gen5`)) {
+			const placeholder = sp.fallbackUrl || `${this.entomonPrefix}sprites/gen5/${this.ENTOMON_PLACEHOLDER}.png`;
 			attrs += ` onerror="this.onerror=null;this.src='${placeholder.replace(/'/g, '%27').replace(/"/g, '%22')}'"`;
 		}
 		return attrs;
@@ -991,6 +1013,7 @@ export const Dex = new class implements ModdedDex {
 	} = { gen: 6 }) {
 		const mechanicsGen = options.gen || 6;
 		let isDynamax = !!options.dynamax;
+		const battlePokemon = pokemon instanceof Pokemon ? pokemon : null;
 		if (pokemon instanceof Pokemon) {
 			if (pokemon.volatiles.transform) {
 				options.shiny = pokemon.volatiles.transform[2];
@@ -1023,9 +1046,22 @@ export const Dex = new class implements ModdedDex {
 			cryurl: '',
 			shiny: options.shiny,
 			mirrored: false,
+			fallbackUrl: undefined as string | undefined,
 		};
 		if (this.isEntomonSpecies(species)) {
-			spriteData.url = Dex.entomonAsset('gen5', species.id);
+			// the static front sprite; a shiny one if it has a file (sprites/gen5-shiny), and a type-variant one
+			// (Pigmantle, Archrant) while its type is changed. Each falls back to the one before if its file is missing.
+			let url = Dex.entomonAsset('gen5', species.id);
+			if (options.shiny) {
+				spriteData.fallbackUrl = url;
+				url = Dex.entomonAsset('gen5-shiny', species.id, url);
+			}
+			const variant = this.entomonTypeVariant(species.id, battlePokemon);
+			if (variant) {
+				spriteData.fallbackUrl = url;
+				url = Dex.entomonAsset('gen5-variants', `${species.id}-${variant}`, url);
+			}
+			spriteData.url = url;
 			spriteData.isFrontSprite = isFront;
 			spriteData.mirrored = !isFront;
 			spriteData.gen = 5;
@@ -1257,10 +1293,15 @@ export const Dex = new class implements ModdedDex {
 		}
 		if (species.exists === false) return { spriteDir: 'sprites/gen5', spriteid: '0', x: 10, y: 5, pixelated: true };
 		if (this.isEntomonSpecies(species)) {
-			const missing = Dex.entomonAsset('gen5', species.id).endsWith(`/${Dex.ENTOMON_PLACEHOLDER}.png`);
+			const base = Dex.entomonAsset('gen5', species.id);
+			const missing = base.endsWith(`/${Dex.ENTOMON_PLACEHOLDER}.png`);
+			// a shiny set shows its shiny sprite (sprites/gen5-shiny) if it has one: getTeambuilderSprite adds
+			// "-shiny" to the folder; a missing file switches back to the usual sprite
+			const shiny = typeof pokemon !== 'string' && !!pokemon.shiny && !missing &&
+				Dex.entomonAsset('gen5-shiny', species.id, base) !== base;
 			return {
 				spriteDir: 'sprites/gen5', spriteid: missing ? Dex.ENTOMON_PLACEHOLDER : species.id,
-				x: 10, y: 5, pixelated: true, prefix: Dex.entomonPrefix,
+				x: 10, y: 5, pixelated: true, prefix: Dex.entomonPrefix, shiny,
 			};
 		}
 		if (Dex.afdMode) {

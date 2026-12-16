@@ -1325,6 +1325,16 @@ export class Battle {
 	persistentTurns() {
 		return this.format.isEntomon ? 3 : 2;
 	}
+	/**
+	 * Entomon type-variant sprites (Dex.ENTOMON_TYPE_VARIANTS: Pigmantle, Archrant): after a type change starts or
+	 * ends, redraw the sprite if a different one should show now (e.g. Pigmantle turned Pyre by Color Change).
+	 */
+	updateEntomonVariantSprite(poke: Pokemon) {
+		if (!poke.sprite || !Dex.ENTOMON_TYPE_VARIANTS[toID(poke.getSpeciesForme())]) return;
+		const sp = Dex.getSpriteData(poke, poke.sprite.isFrontSprite, { gen: this.scene.gen }); // Entomon: mod not used
+		if (poke.sprite.sp?.url === sp.url) return;
+		this.scene.animTransform(poke, false, true);
+	}
 	// Used in Pokemon#effectiveAbility over abilityActive to prevent infinite recursion
 	ngasActive() {
 		// Entomon Wildlands domain: every ability is suppressed, like Neutralizing Gas
@@ -2713,6 +2723,7 @@ export class Battle {
 					}
 				}
 				this.scene.updateStatbar(poke);
+				this.updateEntomonVariantSprite(poke);
 				break;
 			case 'typeadd':
 				const type = Dex.sanitizeName(args[3]);
@@ -2871,6 +2882,8 @@ export class Battle {
 			let effect = Dex.getEffect(args[2]);
 			let fromeffect = Dex.getEffect(kwArgs.from);
 			poke.removeVolatile(effect.id);
+			// Mimicry's silent -end: Archrant's type-variant sprite goes back to its usual one
+			if (effect.id === 'typechange') this.updateEntomonVariantSprite(poke);
 
 			if (kwArgs.silent && !(effect.id === 'protosynthesis' || effect.id === 'quarkdrive')) {
 				// do nothing

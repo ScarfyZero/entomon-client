@@ -1326,6 +1326,16 @@ persistentTurns=function persistentTurns(){
 return this.format.isEntomon?3:2;
 };_proto3.
 
+
+
+
+updateEntomonVariantSprite=function updateEntomonVariantSprite(poke){var _poke$sprite$sp;
+if(!poke.sprite||!Dex.ENTOMON_TYPE_VARIANTS[toID(poke.getSpeciesForme())])return;
+var sp=Dex.getSpriteData(poke,poke.sprite.isFrontSprite,{gen:this.scene.gen});
+if(((_poke$sprite$sp=poke.sprite.sp)==null?void 0:_poke$sprite$sp.url)===sp.url)return;
+this.scene.animTransform(poke,false,true);
+};_proto3.
+
 ngasActive=function ngasActive(){
 
 if(this.hasPseudoWeather('Wildlands'))return true;for(var _i16=0,_this$getAllActive2=
@@ -2713,6 +2723,7 @@ this.scene.typeAnim(_poke30,types);
 }
 }
 this.scene.updateStatbar(_poke30);
+this.updateEntomonVariantSprite(_poke30);
 break;
 case'typeadd':
 var _type=Dex.sanitizeName(args[3]);
@@ -2871,6 +2882,8 @@ var _poke31=this.getPokemon(args[1]);
 var _effect14=Dex.getEffect(args[2]);
 var _fromeffect4=Dex.getEffect(kwArgs.from);
 _poke31.removeVolatile(_effect14.id);
+
+if(_effect14.id==='typechange')this.updateEntomonVariantSprite(_poke31);
 
 if(kwArgs.silent&&!(_effect14.id==='protosynthesis'||_effect14.id==='quarkdrive')){
 
