@@ -1770,7 +1770,7 @@ return{min:min,ev0:ev0,ev84:ev84,ev252:ev252,max:max};
 
 getMoveType=function getMoveType(
 move,value,forMaxMove)
-{
+{var _this$battle$format;
 var pokemon=value.pokemon;
 var serverPokemon=value.serverPokemon;
 
@@ -1782,6 +1782,12 @@ if(!pokemon)return[moveType,category];
 
 var pokemonTypes=pokemon.getTypeList(serverPokemon);
 value.reset();
+
+
+if(move.id==='snipeshot'&&(_this$battle$format=this.battle.format)!=null&&_this$battle$format.isEntomon){
+category='Physical';
+moveType=pokemonTypes[0]==='???'?'Normal':pokemonTypes[0];
+}
 if(move.id==='revelationdance'){
 moveType=pokemonTypes[0];
 if(pokemonTypes[0]==='???'||pokemonTypes[0]==='Bird'){

@@ -45113,4 +45113,8 @@ BattleMoveAnims['radiantburst']={anim:BattleMoveAnims['gigavolthavoc'].anim};
 BattleMoveAnims['heelkick']={anim:BattleMoveAnims['highjumpkick'].anim};
 BattleMoveAnims['justfist']={anim:BattleMoveAnims['dynamicpunch'].anim};
 
+BattleMoveAnims['crimsonmoon']={anim:BattleMoveAnims['bloodmoon'].anim};
+BattleMoveAnims['venomstinger']={anim:BattleMoveAnims['poisonjab'].anim};
+BattleMoveAnims['neurotoxin']={anim:BattleMoveAnims['poisonfang'].anim};
+
 //# sourceMappingURL=graphics.js.map

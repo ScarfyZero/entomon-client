@@ -38748,3 +38748,7 @@ BattleMoveAnims['radiantburst'] = { anim: BattleMoveAnims['gigavolthavoc'].anim 
 // Entomon: Heel Kick (Crossmaw) and Just Fist (AxeMaw)
 BattleMoveAnims['heelkick'] = { anim: BattleMoveAnims['highjumpkick'].anim };
 BattleMoveAnims['justfist'] = { anim: BattleMoveAnims['dynamicpunch'].anim };
+// Entomon batch 4: Crimson Moon (Lunix) plays Blood Moon; Venom Stinger (Vespillan) Poison Jab; Neurotoxin (Noxtalus) Poison Fang
+BattleMoveAnims['crimsonmoon'] = { anim: BattleMoveAnims['bloodmoon'].anim };
+BattleMoveAnims['venomstinger'] = { anim: BattleMoveAnims['poisonjab'].anim };
+BattleMoveAnims['neurotoxin'] = { anim: BattleMoveAnims['poisonfang'].anim };

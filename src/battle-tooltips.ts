@@ -1782,6 +1782,12 @@ export class BattleTooltips {
 
 		let pokemonTypes = pokemon.getTypeList(serverPokemon);
 		value.reset();
+		// Entomon: Snipe Shot (Archrant's signature) is physical and always the user's current primary type
+		// (the server's data/mods/entomon/moves.ts)
+		if (move.id === 'snipeshot' && this.battle.format?.isEntomon) {
+			category = 'Physical';
+			moveType = pokemonTypes[0] === '???' ? 'Normal' : pokemonTypes[0];
+		}
 		if (move.id === 'revelationdance') {
 			moveType = pokemonTypes[0];
 			if (pokemonTypes[0] === '???' || pokemonTypes[0] === 'Bird' as any) {
