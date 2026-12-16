@@ -38756,3 +38756,6 @@ BattleMoveAnims['neurotoxin'] = { anim: BattleMoveAnims['poisonfang'].anim };
 BattleMoveAnims['sleepeater'] = { anim: BattleMoveAnims['dreameater'].anim };
 BattleMoveAnims['retreat'] = { anim: BattleMoveAnims['allyswitch'].anim };
 BattleMoveAnims['rageassault'] = { anim: BattleMoveAnims['outrage'].anim };
+// Entomon batch 6, Group A: Nympedo (Seantress, Vespilit) plays Water Pulse; Crush Lock (Librant) Octolock
+BattleMoveAnims['nympedo'] = { anim: BattleMoveAnims['waterpulse'].anim };
+BattleMoveAnims['crushlock'] = { anim: BattleMoveAnims['octolock'].anim };

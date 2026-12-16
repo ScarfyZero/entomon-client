@@ -1905,6 +1905,7 @@ export class PokemonSprite extends Sprite {
 		fallen5: ['Fallen: 5', 'good'],
 		noretreat: ['No Retreat', 'bad'],
 		octolock: ['Octolock', 'bad'],
+		crushlock: ['Crush Lock', 'bad'], // Entomon (Librant)
 		tarshot: ['Tar Shot', 'bad'],
 		saltcure: ['Salt Cure', 'bad'],
 		syrupbomb: ['Syrupy', 'bad'],

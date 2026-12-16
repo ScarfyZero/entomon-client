@@ -38756,4 +38756,7 @@ BattleMoveAnims['neurotoxin']={anim:BattleMoveAnims['poisonfang'].anim};
 BattleMoveAnims['sleepeater']={anim:BattleMoveAnims['dreameater'].anim};
 BattleMoveAnims['retreat']={anim:BattleMoveAnims['allyswitch'].anim};
 BattleMoveAnims['rageassault']={anim:BattleMoveAnims['outrage'].anim};
+
+BattleMoveAnims['nympedo']={anim:BattleMoveAnims['waterpulse'].anim};
+BattleMoveAnims['crushlock']={anim:BattleMoveAnims['octolock'].anim};
 //# sourceMappingURL=battle-animations-moves.js.map
