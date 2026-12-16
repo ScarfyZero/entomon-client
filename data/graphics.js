@@ -45108,4 +45108,6 @@ BattleMoveAnims['scarfyblast']={anim:BattleMoveAnims['focusblast'].anim};
 
 BattleMoveAnims['pyreblast']={anim:BattleMoveAnims['infernooverdrive'].anim};
 
+BattleMoveAnims['radiantburst']={anim:BattleMoveAnims['gigavolthavoc'].anim};
+
 //# sourceMappingURL=graphics.js.map

@@ -38743,3 +38743,5 @@ BattleMoveAnims['polarflare'] = { anim: BattleMoveAnims['torchsong'].anim };
 BattleMoveAnims['scarfyblast'] = { anim: BattleMoveAnims['focusblast'].anim };
 // Entomon: Pyre Blast (Blistillery) uses Inferno Overdrive, the Fire Z-move, so it reads as a big special attack
 BattleMoveAnims['pyreblast'] = { anim: BattleMoveAnims['infernooverdrive'].anim };
+// Entomon: Radiant Burst (Tyramperage) uses Gigavolt Havoc, the Electric Z-move: a big electric blast
+BattleMoveAnims['radiantburst'] = { anim: BattleMoveAnims['gigavolthavoc'].anim };
