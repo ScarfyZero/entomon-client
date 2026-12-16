@@ -38752,3 +38752,7 @@ BattleMoveAnims['justfist'] = { anim: BattleMoveAnims['dynamicpunch'].anim };
 BattleMoveAnims['crimsonmoon'] = { anim: BattleMoveAnims['bloodmoon'].anim };
 BattleMoveAnims['venomstinger'] = { anim: BattleMoveAnims['poisonjab'].anim };
 BattleMoveAnims['neurotoxin'] = { anim: BattleMoveAnims['poisonfang'].anim };
+// Entomon batch 4, Group B: Sleep Eater (Weirworm) plays Dream Eater; Retreat (Psystack) Ally Switch; Rage Assault (Marizure) Outrage
+BattleMoveAnims['sleepeater'] = { anim: BattleMoveAnims['dreameater'].anim };
+BattleMoveAnims['retreat'] = { anim: BattleMoveAnims['allyswitch'].anim };
+BattleMoveAnims['rageassault'] = { anim: BattleMoveAnims['outrage'].anim };
