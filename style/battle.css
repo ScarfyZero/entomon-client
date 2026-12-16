@@ -841,6 +841,10 @@ License: GPLv2
 	margin: 0 -4px;
 }
 /* Entomon: an Entomon's back view is its front sprite, mirrored (Dex.getSpriteData sets `mirrored`) */
+/* Entomon: a Pokemon away in another dimension (Interdimensional Travel; updateVanish in src/battle-animations.ts) */
+.vanished {
+	opacity: 0.15 !important;
+}
 img.mirrored {
 	transform: scaleX(-1);
 }

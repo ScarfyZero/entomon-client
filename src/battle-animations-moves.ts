@@ -38759,3 +38759,11 @@ BattleMoveAnims['rageassault'] = { anim: BattleMoveAnims['outrage'].anim };
 // Entomon batch 6, Group A: Nympedo (Seantress, Vespilit) plays Water Pulse; Crush Lock (Librant) Octolock
 BattleMoveAnims['nympedo'] = { anim: BattleMoveAnims['waterpulse'].anim };
 BattleMoveAnims['crushlock'] = { anim: BattleMoveAnims['octolock'].anim };
+// Entomon batch 6, Group B: Calde Halo Shot (Serianeura) plays Zap Cannon; Interdimensional Travel (Catastroacnid) Hyperspace Hole;
+// Gate of Doom Dark Void; Cosmic Beam Hyper Beam; Venom Kiss (Chupire) Draining Kiss; Card Swap (Creabee) Relic Song
+BattleMoveAnims['caldehaloshot'] = { anim: BattleMoveAnims['zapcannon'].anim };
+BattleMoveAnims['interdimensionaltravel'] = { anim: BattleMoveAnims['hyperspacehole'].anim };
+BattleMoveAnims['gateofdoom'] = { anim: BattleMoveAnims['darkvoid'].anim };
+BattleMoveAnims['cosmicbeam'] = { anim: BattleMoveAnims['hyperbeam'].anim };
+BattleMoveAnims['venomkiss'] = { anim: BattleMoveAnims['drainingkiss'].anim };
+BattleMoveAnims['cardswap'] = { anim: BattleMoveAnims['relicsong'].anim };

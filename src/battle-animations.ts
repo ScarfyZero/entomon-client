@@ -1906,6 +1906,8 @@ export class PokemonSprite extends Sprite {
 		noretreat: ['No Retreat', 'bad'],
 		octolock: ['Octolock', 'bad'],
 		crushlock: ['Crush Lock', 'bad'], // Entomon (Librant)
+		interdimensionaltravel: ['Vanished', 'neutral'], // Entomon (Catastroacnid): away in another dimension
+		fatalinfestation: ['Fatal Infestation', 'bad'], // Entomon (Chupire's Lovely Parasite)
 		tarshot: ['Tar Shot', 'bad'],
 		saltcure: ['Salt Cure', 'bad'],
 		syrupbomb: ['Syrupy', 'bad'],
@@ -2045,6 +2047,15 @@ export class PokemonSprite extends Sprite {
 		// forced down (Smack Down, Thousand Arrows...): a fast drop; otherwise a gentle glide
 		this.animRest(450, falling && pokemon.volatiles['smackdown'] ? 'accel' : 'swing');
 		this.scene.waitFor(this.$el);
+	}
+	/**
+	 * Entomon: a Pokemon away in another dimension (Interdimensional Travel) is drawn faint, with its shadow (the `vanished`
+	 * class in style/battle.css; !important, so move animations that reset the sprite's opacity don't undo it)
+	 */
+	updateVanish(pokemon: Pokemon) {
+		const vanished = !!pokemon.volatiles['interdimensionaltravel'];
+		this.$el.toggleClass('vanished', vanished);
+		this.$shadow?.toggleClass('vanished', vanished);
 	}
 	/** Animate to the resting place (with a substitute, the sub in front and the Pokemon behind it) */
 	animRest(time: number, transition?: string) {
@@ -2973,6 +2984,7 @@ export class PokemonSprite extends Sprite {
 			updatePrevhp = true;
 		}
 		this.updateLift(pokemon);
+		this.updateVanish(pokemon);
 		let hpcolor;
 		if (updatePrevhp || updateHp) {
 			hpcolor = BattleScene.getHPColor(pokemon);

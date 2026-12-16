@@ -38759,4 +38759,12 @@ BattleMoveAnims['rageassault']={anim:BattleMoveAnims['outrage'].anim};
 
 BattleMoveAnims['nympedo']={anim:BattleMoveAnims['waterpulse'].anim};
 BattleMoveAnims['crushlock']={anim:BattleMoveAnims['octolock'].anim};
+
+
+BattleMoveAnims['caldehaloshot']={anim:BattleMoveAnims['zapcannon'].anim};
+BattleMoveAnims['interdimensionaltravel']={anim:BattleMoveAnims['hyperspacehole'].anim};
+BattleMoveAnims['gateofdoom']={anim:BattleMoveAnims['darkvoid'].anim};
+BattleMoveAnims['cosmicbeam']={anim:BattleMoveAnims['hyperbeam'].anim};
+BattleMoveAnims['venomkiss']={anim:BattleMoveAnims['drainingkiss'].anim};
+BattleMoveAnims['cardswap']={anim:BattleMoveAnims['relicsong'].anim};
 //# sourceMappingURL=battle-animations-moves.js.map

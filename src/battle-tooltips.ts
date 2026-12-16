@@ -1788,6 +1788,8 @@ export class BattleTooltips {
 			category = 'Physical';
 			moveType = pokemonTypes[0] === '???' ? 'Normal' : pokemonTypes[0];
 		}
+		// Entomon: Woven Might (Wickernt) makes its special moves physical (the server's data/abilities.ts)
+		if (category === 'Special' && value.tryAbility('Woven Might')) category = 'Physical';
 		if (move.id === 'revelationdance') {
 			moveType = pokemonTypes[0];
 			if (pokemonTypes[0] === '???' || pokemonTypes[0] === 'Bird' as any) {

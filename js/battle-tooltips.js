@@ -1788,6 +1788,8 @@ if(move.id==='snipeshot'&&(_this$battle$format=this.battle.format)!=null&&_this$
 category='Physical';
 moveType=pokemonTypes[0]==='???'?'Normal':pokemonTypes[0];
 }
+
+if(category==='Special'&&value.tryAbility('Woven Might'))category='Physical';
 if(move.id==='revelationdance'){
 moveType=pokemonTypes[0];
 if(pokemonTypes[0]==='???'||pokemonTypes[0]==='Bird'){
